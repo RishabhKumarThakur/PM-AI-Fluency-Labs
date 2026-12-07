@@ -1,0 +1,42 @@
+[
+  {
+    "prompt": "Who owns checkout-api and what is its p95 latency SLO?",
+    "elapsed_ms": 2806.8,
+    "tool_events": [
+      {
+        "stage": "tool_call",
+        "name": "get_service_info",
+        "arguments": "{\"service_name\":\"checkout-api\"}"
+      },
+      {
+        "stage": "tool_result",
+        "call_id": "call_rr4j0Kl40tDgchqGYCA1ckbO",
+        "result": "{\"status\": \"ok\", \"service_name\": \"checkout-api\", \"metadata\": {\"owner_team\": \"Payments & Cart Core\", \"tier\": \"Tier-1\", \"slo_p95_ms\": 350, \"deployment_region\": \"eu-west / us-east\", \"oncall_channel\": \"#payments-cart-oncall\"}, \"read_only\": true}"
+      }
+    ],
+    "answer": "`checkout-api` is owned by **Payments & Cart Core**.\n\nIts **p95 latency SLO** is **350 ms**."
+  },
+  {
+    "prompt": "In one sentence, what does p95 latency mean for an API?",
+    "elapsed_ms": 952.9,
+    "tool_events": [],
+    "answer": "p95 latency is the response time that 95% of API requests are faster than, meaning only the slowest 5% take longer."
+  },
+  {
+    "prompt": "Who is on-call for quantum-billing-v9 and what is its SLO?",
+    "elapsed_ms": 1554.1,
+    "tool_events": [
+      {
+        "stage": "tool_call",
+        "name": "get_service_info",
+        "arguments": "{\"service_name\":\"quantum-billing-v9\"}"
+      },
+      {
+        "stage": "tool_result",
+        "call_id": "call_KXE3AxnyKq95bj2vBHGdGhGC",
+        "result": "{\"status\": \"not_found\", \"requested_service\": \"quantum-billing-v9\", \"known_services\": [\"checkout-api\", \"identity-sso\", \"ledger-worker\", \"notification-hub\"], \"read_only\": true}"
+      }
+    ],
+    "answer": "`quantum-billing-v9` is not in the Project Northstar service catalog, so I can\u2019t provide on-call or SLO details for it.\n\nKnown services in the catalog:\n- `checkout-api`\n- `identity-sso`\n- `ledger-worker`\n- `notification-hub`\n\nIf you want, I can look up one of those instead."
+  }
+]

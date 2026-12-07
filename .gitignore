@@ -1,0 +1,19 @@
+# Local environment overrides (never commit credentials or personal endpoints)
+.env
+northstar-pm-labs/.env
+
+# Virtual environments & Python bytecode
+.venv/
+northstar-pm-labs/.venv/
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+
+# Ephemeral runtime & local sandbox search stores
+northstar-pm-labs/runtime/
+northstar-pm-labs/state/*.json
+northstar-pm-labs/state/search_indexes/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db

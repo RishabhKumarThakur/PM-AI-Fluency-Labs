@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Fluency Labs for Program Managers | 4-Lab Progressive Portal</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    code, pre, .mono { font-family: Consolas, "Courier New", Courier, monospace; }
+    a { color: var(--cp-link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--cp-surface);
+      border-bottom: 1px solid var(--cp-border);
+      padding: 10px 24px;
+    }
+    .top-nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .course-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .course-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .course-title { font-size: 15px; font-weight: 600; color: var(--cp-text); display: block; }
+    .course-sub { font-size: 12px; color: var(--cp-text-muted); display: block; }
+    .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+    .lab-pills {
+      display: inline-flex;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .lab-pill {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cp-text-soft);
+      text-decoration: none;
+    }
+    .lab-pill:hover { background: var(--cp-surface); color: var(--cp-text); text-decoration: none; }
+    .lab-pill.active { background: var(--cp-accent); color: var(--cp-accent-fg); }
+    .ctrl-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .ctrl-btn:hover { background: var(--cp-surface-soft); border-color: var(--cp-border-strong); text-decoration: none; }
+    .ctrl-btn.primary { background: var(--cp-accent); border-color: var(--cp-accent); color: var(--cp-accent-fg); }
+    .ctrl-btn.primary:hover { background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
+    .pair-badge { background: var(--cp-accent-soft); border-color: var(--cp-accent); color: var(--cp-accent); }
+
+    .pair-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 310px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--cp-shadow);
+      z-index: 80;
+    }
+    .pair-popover.open { display: block; }
+    .pair-popover label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .pair-input-row { display: flex; gap: 6px; }
+    .pair-input {
+      flex: 1;
+      min-width: 0;
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--cp-border-strong);
+      background: var(--cp-bg-elevated);
+      color: var(--cp-text);
+    }
+    .pair-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-chip {
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface-soft);
+      color: var(--cp-text-soft);
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 96px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .page-shell > * { min-width: 0; }
+    @media (max-width: 960px) {
+      .page-shell { grid-template-columns: minmax(0, 1fr); }
+      .toc-sidebar { position: static !important; }
+    }
+
+    .toc-sidebar { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--cp-text) 8%, transparent);
+    }
+    .sidebar-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cp-text-muted);
+      margin: 0 0 10px;
+    }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .toc-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 0.625rem;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--cp-text-soft);
+      border-left: 3px solid transparent;
+      text-decoration: none;
+    }
+    .toc-link:hover { background: var(--cp-surface-soft); color: var(--cp-text); text-decoration: none; }
+    .toc-link.active {
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      border-left-color: var(--cp-accent);
+      font-weight: 600;
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--cp-success); transition: width 0.25s ease; }
+    .progress-stat { font-size: 12px; color: var(--cp-text-muted); display: flex; justify-content: space-between; }
+
+    article.lab-article {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--cp-text) 8%, transparent);
+    }
+    @media (max-width: 640px) { article.lab-article { padding: 24px 18px; } }
+
+    .lab-eyebrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .meta-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text-soft);
+    }
+    .meta-chip.accent {
+      background: var(--cp-accent-soft);
+      border-color: color-mix(in srgb, var(--cp-accent) 40%, var(--cp-border));
+      color: var(--cp-accent);
+    }
+    .meta-chip.live {
+      background: color-mix(in srgb, var(--cp-success) 12%, var(--cp-surface));
+      border-color: color-mix(in srgb, var(--cp-success) 45%, var(--cp-border));
+      color: var(--cp-success);
+    }
+
+    h1 { font-size: 2.15rem; font-weight: 600; line-height: 1.22; margin: 0 0 12px; letter-spacing: -0.01em; }
+    .lab-lead { font-size: 1.08rem; color: var(--cp-text-soft); margin: 0 0 24px; }
+
+    .arc-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 20px 0 28px;
+      padding: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+    }
+    @media (max-width: 720px) { .arc-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .arc-step {
+      padding: 8px 10px;
+      border-radius: 0.625rem;
+      font-size: 12px;
+      border: 1px solid transparent;
+      color: var(--cp-text-muted);
+      text-decoration: none;
+      display: block;
+      min-width: 0;
+    }
+    .arc-step:hover { background: var(--cp-surface); border-color: var(--cp-border); text-decoration: none; }
+    .arc-step.done-prev { border-color: color-mix(in srgb, var(--cp-success) 45%, var(--cp-border)); color: var(--cp-text); }
+    .arc-step.current { background: var(--cp-surface); border-color: var(--cp-accent); color: var(--cp-text); }
+    .arc-step strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cp-accent); }
+    .arc-step.done-prev strong { color: var(--cp-success); }
+
+    .guide-box {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .guide-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--cp-accent-soft);
+      border: 1px solid var(--cp-accent);
+      color: var(--cp-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .guide-body { min-width: 0; flex: 1; }
+    .guide-body p { margin: 0 0 8px; font-size: 14.5px; }
+    .guide-body details, details.output-drawer, details.troubleshoot-drawer {
+      margin-top: 10px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 10px 14px;
+      font-size: 13.5px;
+    }
+    details.output-drawer { background: var(--cp-bg-elevated); margin: 10px 0 6px; }
+    details.troubleshoot-drawer { background: var(--cp-bg-elevated); margin-bottom: 10px; }
+    .guide-body summary, details.output-drawer summary, details.troubleshoot-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--cp-accent);
+    }
+    details.output-drawer pre {
+      margin: 10px 0 2px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    details.output-drawer pre code {
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    .time-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      font-size: 14px;
+      margin: 20px 0;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin: 40px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--cp-border);
+      scroll-margin-top: 90px;
+    }
+    h3 { font-size: 1.18rem; font-weight: 600; margin: 28px 0 12px; }
+    p { margin: 0 0 14px; }
+    p code, li code, td code, summary code, figcaption code {
+      font-size: 0.875em;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-accent);
+      border-radius: 5px;
+      padding: 1px 6px;
+      word-break: break-word;
+    }
+
+    ol.lab-steps { list-style: none; padding: 0; margin: 16px 0 24px; }
+    ol.lab-steps > li {
+      min-width: 0;
+      max-width: 100%;
+      position: relative;
+      padding: 14px 16px 14px 52px;
+      margin-bottom: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      transition: border-color 0.15s ease;
+    }
+    ol.lab-steps > li.step-done { border-color: color-mix(in srgb, var(--cp-success) 55%, var(--cp-border)); }
+    .step-check-btn {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1.5px solid var(--cp-border-strong);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .step-check-btn:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+    ol.lab-steps > li.step-done .step-check-btn {
+      background: var(--cp-success);
+      border-color: var(--cp-success);
+      color: var(--cp-surface);
+    }
+    ol.lab-steps > li ul { margin: 10px 0 4px; padding-left: 20px; }
+    ol.lab-steps > li ul li { margin-bottom: 6px; }
+
+    blockquote.callout {
+      margin: 16px 0;
+      padding: 14px 18px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-left: 4px solid var(--cp-accent);
+      font-size: 14px;
+    }
+    blockquote.callout.tip { border-left-color: var(--cp-link); }
+    blockquote.callout.warn { border-left-color: var(--cp-warning); }
+    blockquote.callout strong.callout-title {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .code-block {
+      min-width: 0;
+      max-width: 100%;
+      margin: 14px 0 14px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      overflow: hidden;
+      background: var(--cp-surface);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--cp-surface-soft);
+      border-bottom: 1px solid var(--cp-border);
+      font-size: 12px;
+      color: var(--cp-text-muted);
+      gap: 8px;
+    }
+    .code-lang { font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--cp-accent-soft); border-color: var(--cp-accent); color: var(--cp-accent); }
+    .code-block pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 1.55;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+    }
+    .code-block pre code { border: none; padding: 0; background: transparent; color: inherit; font-size: inherit; word-break: normal; }
+
+    /* MS Learn-style Embedded Lab Screenshots */
+    figure.lab-shot {
+      margin: 16px 0 18px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    figure.lab-shot a { display: block; }
+    figure.lab-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--cp-border);
+    }
+    figure.lab-shot figcaption {
+      font-size: 12.5px;
+      color: var(--cp-text-muted);
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+
+    .visual-frame {
+      margin: 18px 0;
+      padding: 18px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .visual-frame svg { max-width: 100%; height: auto; }
+    .visual-caption { font-size: 12.5px; color: var(--cp-text-muted); margin-top: 10px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin: 14px 0; }
+    .lab-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .lab-table th, .lab-table td { padding: 10px 14px; border-bottom: 1px solid var(--cp-border); text-align: left; vertical-align: top; }
+    .lab-table th {
+      background: var(--cp-surface-soft);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cp-text-muted);
+    }
+
+    .checks-box, .quiz-box {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--cp-border);
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--cp-success); flex-shrink: 0; }
+
+    .quiz-q { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--cp-border); }
+    .quiz-q:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .quiz-q-title { font-weight: 600; font-size: 14.5px; margin-bottom: 10px; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .quiz-opt-btn:hover { border-color: var(--cp-border-strong); background: var(--cp-surface-soft); }
+    .quiz-opt-btn.correct {
+      border-color: var(--cp-success);
+      background: color-mix(in srgb, var(--cp-success) 12%, var(--cp-surface));
+    }
+    .quiz-opt-btn.wrong {
+      border-color: var(--cp-danger);
+      background: color-mix(in srgb, var(--cp-danger) 12%, var(--cp-surface));
+    }
+    .quiz-feedback {
+      display: none;
+      margin-top: 8px;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+    }
+    .quiz-feedback.show { display: block; }
+
+    .pager-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--cp-border);
+    }
+    @media (max-width: 640px) { .pager-grid { grid-template-columns: 1fr; } }
+    .pager-card {
+      display: block;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text);
+      text-decoration: none;
+    }
+    .pager-card:hover { border-color: var(--cp-accent); text-decoration: none; }
+    .pager-dir { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cp-accent); }
+    .pager-title { font-size: 15px; font-weight: 600; margin-top: 4px; }
+
+    footer.lab-footer {
+      border-top: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--cp-text-muted);
+    }
+  </style>
+  <style>
+    .portal-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 24px 88px;
+    }
+    .portal-hero {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 32px 36px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--cp-text) 8%, transparent);
+    }
+    .portal-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+    @media (max-width: 680px) { .portal-kpis { grid-template-columns: 1fr; } }
+    .portal-kpi {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+    .portal-kpi strong { display: block; font-size: 17px; margin-top: 2px; }
+    .labs-list { display: flex; flex-direction: column; gap: 16px; margin-top: 20px; }
+    .lab-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: grid;
+      grid-template-columns: 60px minmax(0, 1fr) 170px;
+      gap: 20px;
+      align-items: center;
+      text-decoration: none;
+      color: var(--cp-text);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--cp-text) 6%, transparent);
+    }
+    .lab-card:hover { border-color: var(--cp-accent); transform: translateY(-1px); text-decoration: none; }
+    @media (max-width: 760px) { .lab-card { grid-template-columns: 1fr; } }
+    .lab-num {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: var(--cp-accent-soft);
+      border: 1px solid var(--cp-accent);
+      color: var(--cp-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .lab-card h2 {
+      font-size: 1.28rem;
+      font-weight: 600;
+      margin: 2px 0 6px;
+      padding: 0;
+      border: none;
+      color: var(--cp-link);
+    }
+    .handoff-tag {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text-muted);
+    }
+    .open-cta {
+      padding: 9px 14px;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      display: block;
+    }
+    .card-stat {
+      display: block;
+      font-size: 12px;
+      color: var(--cp-text-muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body data-lab-id="portal">
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <div class="course-brand">
+        <span class="course-badge">AI</span>
+        <div>
+          <span class="course-title">AI Fluency Labs for Program Managers</span>
+          <span class="course-sub">RG: AI-Fluency-labs · MAF 1.26 · Azure AI Search · SRE Triage</span>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <nav class="lab-pills" aria-label="Lab switcher">
+          <a class="lab-pill active" href="index.html">⌂ Home</a>
+          <a class="lab-pill" href="01-maf-first-tool.html">Lab 01</a>
+          <a class="lab-pill" href="02-azure-ai-search-index.html">Lab 02</a>
+          <a class="lab-pill" href="03-connect-search-agent-tool.html">Lab 03</a>
+          <a class="lab-pill" href="04-sre-diagnostic-flow.html">Lab 04</a>
+        </nav>
+        <button type="button" class="ctrl-btn pair-badge" id="pairBtn" title="Click to customize your PM Pair ID across all 4 labs">
+          👥 Pair: <span class="mono" data-pair-display>pair-01</span> ▾
+        </button>
+        <button type="button" class="ctrl-btn" id="themeToggleBtn" title="Toggle light/dark theme">◐ Theme</button>
+
+        <div class="pair-popover" id="pairPopover" role="dialog" aria-label="Set PM Pair Identifier">
+          <label for="pairInput">Set your PM Pair ID (syncs across Labs 01–04):</label>
+          <div class="pair-input-row">
+            <input type="text" id="pairInput" class="pair-input" value="pair-01" maxlength="28" />
+            <button type="button" class="ctrl-btn primary" id="pairSaveBtn">Apply</button>
+          </div>
+          <div class="pair-presets">
+            <button type="button" class="preset-chip" data-pair-preset="pair-01">pair-01</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-02">pair-02</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-03">pair-03</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-04">pair-04</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="portal-wrap">
+    <section class="portal-hero">
+      <div class="lab-eyebrow">
+        <span class="meta-chip accent">Hands-On Lab Series · 4 Progressive Exercises</span>
+        <span class="meta-chip live">● Live Provisioned in RG: AI-Fluency-labs</span>
+      </div>
+      <h1>Get started with AI agents, grounded search, and SRE triage</h1>
+      <p class="lab-lead" style="margin-bottom:16px;">
+        Built in the Microsoft Learn hands-on exercise format with live Azure screenshots and verified code in <code>./northstar-pm-labs/</code>—ready for Program Managers working in pairs across four progressive 60-minute sessions.
+      </p>
+
+          <figure class="lab-shot">
+            <a href="media/lab01-rg-deployments.png" target="_blank" rel="noopener noreferrer" title="Click to open full-resolution screenshot">
+              <img src="media/lab01-rg-deployments.png" alt="Azure Portal resource group AI-Fluency-labs showing ai-fluency-pm-ns01, gpt-5.4-mini deployment, and srch-fluency-pm-ns01." />
+            </a>
+            <figcaption>Screenshot: Live Azure resources provisioned in resource group <code>AI-Fluency-labs</code> (<code>ai-fluency-pm-ns01</code> with <code>gpt-5.4-mini</code> and <code>srch-fluency-pm-ns01</code>). <em>(Click image to view full size.)</em></figcaption>
+          </figure>
+
+      <div class="portal-kpis">
+        <div class="portal-kpi">
+          <span style="color:var(--cp-text-muted);">Live Azure OpenAI Deployment</span>
+          <strong class="mono" style="font-size:15px;">ai-fluency-pm-ns01 / gpt-5.4-mini</strong>
+        </div>
+        <div class="portal-kpi">
+          <span style="color:var(--cp-text-muted);">Live Azure AI Search Index</span>
+          <strong class="mono" style="font-size:15px;">idx-<span data-pair-display>pair-01</span>-runbooks</strong>
+        </div>
+        <div class="portal-kpi">
+          <span style="color:var(--cp-text-muted);">Series Completion Checks</span>
+          <strong id="seriesTotalChecks">0 / 12 checks complete</strong>
+        </div>
+      </div>
+
+      <blockquote class="callout tip" style="margin-top:20px; margin-bottom:0;">
+        <strong class="callout-title">🚀 Clone &amp; Start Learning in 60 Seconds (Offline Sandbox or Live Azure)</strong>
+        Clone the repository, open <code>index.html</code>, and bootstrap your pair workspace—works <strong>100% locally with zero cloud setup</strong> (<code>-Mode sandbox</code>) or against live Azure OpenAI &amp; Azure AI Search (<code>-Mode azure</code>):
+        <div class="code-block" style="margin:10px 0 4px;">
+          <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+          <pre><code>git clone https://github.com/RishabhKumarThakur/PM-AI-Fluency-Labs.git
+cd PM-AI-Fluency-Labs\northstar-pm-labs
+. .\setup.ps1 -PairId "__PAIR_ID__"
+python -m scripts.check_connection</code></pre>
+        </div>
+        <span style="font-size:12.5px; color:var(--cp-text-muted);">Using macOS, Linux, or Codespaces? Run <code>source ./setup.sh --pair-id "__PAIR_ID__"</code> inside <code>northstar-pm-labs/</code>.</span>
+      </blockquote>
+    </section>
+
+    <section class="labs-list" aria-label="Exercises">
+      <a class="lab-card" href="01-maf-first-tool.html">
+        <div class="lab-num">01</div>
+        <div>
+          <div style="font-size:12px; font-weight:600; color:var(--cp-text-muted);"><strong>Level</strong>: 200 &nbsp;|&nbsp; <strong>Duration</strong>: 35 min hands-on · 2 Live Screenshots</div>
+          <h2>MAF and your first tool</h2>
+          <p style="margin:0; color:var(--cp-text-soft); font-size:15px;">Register a harmless service-information tool and trace its execution.</p>
+          <span class="handoff-tag">Builds: <code>tools/service_info.py</code> (<code>@tool(approval_mode="never_require")</code>) + live trace JSON</span>
+        </div>
+        <div>
+          <span class="open-cta">Start Lab 01 →</span>
+          <span class="card-stat" data-portal-lab="lab01">0 / 3 checks complete</span>
+        </div>
+      </a>
+
+      <a class="lab-card" href="02-azure-ai-search-index.html">
+        <div class="lab-num">02</div>
+        <div>
+          <div style="font-size:12px; font-weight:600; color:var(--cp-text-muted);"><strong>Level</strong>: 200 &nbsp;|&nbsp; <strong>Duration</strong>: 35 min hands-on · 2 Live Screenshots</div>
+          <h2>Create an Azure AI Search index</h2>
+          <p style="margin:0; color:var(--cp-text-soft); font-size:15px;">Create a pair-specific index, load synthetic documents and verify queries.</p>
+          <span class="handoff-tag">Builds: <code>idx-__PAIR_ID__-runbooks</code> on <code>srch-fluency-pm-ns01</code> (8 synthetic docs)</span>
+        </div>
+        <div>
+          <span class="open-cta">Start Lab 02 →</span>
+          <span class="card-stat" data-portal-lab="lab02">0 / 3 checks complete</span>
+        </div>
+      </a>
+
+      <a class="lab-card" href="03-connect-search-agent-tool.html">
+        <div class="lab-num">03</div>
+        <div>
+          <div style="font-size:12px; font-weight:600; color:var(--cp-text-muted);"><strong>Level</strong>: 200 &nbsp;|&nbsp; <strong>Duration</strong>: 35 min hands-on · 2 Live Screenshots</div>
+          <h2>Connect Search as an agent tool</h2>
+          <p style="margin:0; color:var(--cp-text-soft); font-size:15px;">Connect the previous week's index; inspect retrieval, citations and failures.</p>
+          <span class="handoff-tag">Unites Lab 01 + Lab 02: <code>[RB-104]</code> citations, zero-match guardrails &amp; outage fallback</span>
+        </div>
+        <div>
+          <span class="open-cta">Start Lab 03 →</span>
+          <span class="card-stat" data-portal-lab="lab03">0 / 3 checks complete</span>
+        </div>
+      </a>
+
+      <a class="lab-card" href="04-sre-diagnostic-flow.html">
+        <div class="lab-num">04</div>
+        <div>
+          <div style="font-size:12px; font-weight:600; color:var(--cp-text-muted);"><strong>Level</strong>: 200 (Capstone) &nbsp;|&nbsp; <strong>Duration</strong>: 40 min hands-on · 2 Live Screenshots</div>
+          <h2>Add the SRE diagnostic flow</h2>
+          <p style="margin:0; color:var(--cp-text-soft); font-size:15px;">Exercise confirmation, simulated investigation and status recovery; produce an incident brief.</p>
+          <span class="handoff-tag">Capstone: <code>@tool(approval_mode="always_require")</code> + <code>INC-NS-2041</code> recovery + Incident Brief</span>
+        </div>
+        <div>
+          <span class="open-cta">Start Lab 04 →</span>
+          <span class="card-stat" data-portal-lab="lab04">0 / 3 checks complete</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer class="lab-footer">
+    AI Fluency Labs for Program Managers &nbsp;|&nbsp; Verified Live in Azure RG <code class="mono">AI-Fluency-labs</code> &nbsp;|&nbsp; Companion kit: <code class="mono">./northstar-pm-labs/</code>
+  </footer>
+
+  <script>
+    (() => {
+      const LAB_ID = document.body.getAttribute("data-lab-id") || "lab01";
+      const PAIR_KEY = "pm_labs_pair_id_v1";
+      const PROGRESS_KEY = `pm_labs_progress_${LAB_ID}_v1`;
+
+      const parameterizedCodes = Array.from(document.querySelectorAll("code")).filter((el) =>
+        el.textContent.includes("__PAIR_ID__")
+      );
+      parameterizedCodes.forEach((el) => { el.dataset.rawTemplate = el.textContent; });
+
+      function getPairId() {
+        try { return localStorage.getItem(PAIR_KEY) || "pair-01"; } catch { return "pair-01"; }
+      }
+      function sanitizePairId(val) {
+        return (val || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "pair-01";
+      }
+      function setPairId(val) {
+        const clean = sanitizePairId(val);
+        try { localStorage.setItem(PAIR_KEY, clean); } catch {}
+        applyPairId(clean);
+      }
+      function applyPairId(pairId) {
+        document.querySelectorAll("[data-pair-display]").forEach((el) => { el.textContent = pairId; });
+        parameterizedCodes.forEach((el) => {
+          el.textContent = (el.dataset.rawTemplate || "").replace(/__PAIR_ID__/g, pairId);
+        });
+        const inp = document.getElementById("pairInput");
+        if (inp) inp.value = pairId;
+      }
+
+      const pairBtn = document.getElementById("pairBtn");
+      const pairPopover = document.getElementById("pairPopover");
+      const pairInput = document.getElementById("pairInput");
+      const pairSaveBtn = document.getElementById("pairSaveBtn");
+
+      if (pairBtn && pairPopover) {
+        pairBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          pairPopover.classList.toggle("open");
+          if (pairPopover.classList.contains("open") && pairInput) {
+            pairInput.value = getPairId();
+            pairInput.focus();
+            pairInput.select();
+          }
+        });
+        pairPopover.addEventListener("click", (e) => e.stopPropagation());
+        document.addEventListener("click", () => pairPopover.classList.remove("open"));
+      }
+      if (pairSaveBtn && pairInput) {
+        const commitPair = () => {
+          setPairId(pairInput.value);
+          pairPopover.classList.remove("open");
+        };
+        pairSaveBtn.addEventListener("click", commitPair);
+        pairInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); commitPair(); }
+          if (e.key === "Escape") { pairPopover.classList.remove("open"); }
+        });
+      }
+      document.querySelectorAll("[data-pair-preset]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          setPairId(chip.getAttribute("data-pair-preset"));
+          pairPopover.classList.remove("open");
+        });
+      });
+
+      const tocList = document.getElementById("tocList");
+      const headings = Array.from(document.querySelectorAll("article.lab-article h2[id]"));
+      if (tocList) {
+        headings.forEach((h) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.className = "toc-link";
+          a.href = `#${h.id}`;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+        const tocLinks = Array.from(tocList.querySelectorAll(".toc-link"));
+        const updateScrollSpy = () => {
+          let activeIdx = 0;
+          headings.forEach((h, idx) => {
+            if (h.getBoundingClientRect().top <= 135) activeIdx = idx;
+          });
+          tocLinks.forEach((link, idx) => link.classList.toggle("active", idx === activeIdx));
+        };
+        window.addEventListener("scroll", updateScrollSpy, { passive: true });
+        updateScrollSpy();
+      }
+
+      document.querySelectorAll(".code-block").forEach((block) => {
+        const btn = block.querySelector(".copy-btn");
+        const code = block.querySelector("pre code");
+        if (!btn || !code) return;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            btn.textContent = "✓ Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = code.textContent;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            btn.textContent = "✓ Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+          }
+        });
+      });
+
+      function loadProgress() {
+        try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{"steps":{},"checks":{},"quiz":{}}'); }
+        catch { return { steps: {}, checks: {}, quiz: {} }; }
+      }
+      let progress = loadProgress();
+      if (!progress.quiz) progress.quiz = {};
+      function saveProgress() {
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch {}
+      }
+
+      const stepItems = Array.from(document.querySelectorAll("ol.lab-steps > li"));
+      stepItems.forEach((li, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "step-check-btn";
+        btn.setAttribute("aria-label", `Mark step ${idx + 1} complete`);
+        const renderBtn = () => {
+          const done = Boolean(progress.steps[idx]);
+          li.classList.toggle("step-done", done);
+          btn.textContent = done ? "✓" : String(idx + 1);
+        };
+        btn.addEventListener("click", () => {
+          progress.steps[idx] = !progress.steps[idx];
+          saveProgress();
+          renderBtn();
+          updateStats();
+        });
+        renderBtn();
+        li.prepend(btn);
+      });
+
+      const checkInputs = Array.from(document.querySelectorAll("[data-check-idx]"));
+      checkInputs.forEach((inp) => {
+        const cIdx = inp.getAttribute("data-check-idx");
+        inp.checked = Boolean(progress.checks[cIdx]);
+        inp.addEventListener("change", () => {
+          progress.checks[cIdx] = inp.checked;
+          saveProgress();
+          updateStats();
+        });
+      });
+
+      document.querySelectorAll(".quiz-q").forEach((qEl) => {
+        const qId = qEl.getAttribute("data-quiz-id");
+        const correctOpt = qEl.getAttribute("data-correct");
+        const fb = qEl.querySelector(".quiz-feedback");
+        const btns = Array.from(qEl.querySelectorAll(".quiz-opt-btn"));
+
+        const applyChoice = (chosen) => {
+          btns.forEach((b) => {
+            b.classList.remove("correct", "wrong");
+            const opt = b.getAttribute("data-opt");
+            if (opt === chosen) {
+              b.classList.add(opt === correctOpt ? "correct" : "wrong");
+            }
+          });
+          if (fb && chosen) {
+            fb.classList.add("show");
+            const prefix = chosen === correctOpt ? "✓ Correct — " : "✕ Not quite — ";
+            fb.textContent = prefix + (qEl.getAttribute("data-explain") || "");
+          }
+        };
+
+        if (progress.quiz[qId]) applyChoice(progress.quiz[qId]);
+        btns.forEach((b) => {
+          b.addEventListener("click", () => {
+            const opt = b.getAttribute("data-opt");
+            progress.quiz[qId] = opt;
+            saveProgress();
+            applyChoice(opt);
+          });
+        });
+      });
+
+      function updateStats() {
+        const doneSteps = stepItems.filter((_, idx) => progress.steps[idx]).length;
+        const totalSteps = stepItems.length;
+        const doneChecks = checkInputs.filter((inp) => inp.checked).length;
+        const totalUnits = totalSteps + checkInputs.length;
+        const pct = totalUnits ? Math.round(((doneSteps + doneChecks) / totalUnits) * 100) : 0;
+
+        const stEl = document.getElementById("stepStatText");
+        const pctEl = document.getElementById("stepPctText");
+        const fillEl = document.getElementById("stepProgressFill");
+        const chkEl = document.getElementById("checkStatText");
+        if (stEl) stEl.textContent = `${doneSteps} / ${totalSteps} steps`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (chkEl) chkEl.textContent = `${doneChecks} / ${checkInputs.length}`;
+      }
+
+      const resetBtn = document.getElementById("resetLabBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          progress = { steps: {}, checks: {}, quiz: {} };
+          saveProgress();
+          stepItems.forEach((li, idx) => {
+            li.classList.remove("step-done");
+            const btn = li.querySelector(".step-check-btn");
+            if (btn) btn.textContent = String(idx + 1);
+          });
+          checkInputs.forEach((inp) => { inp.checked = false; });
+          document.querySelectorAll(".quiz-opt-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+          document.querySelectorAll(".quiz-feedback").forEach((f) => f.classList.remove("show"));
+          updateStats();
+        });
+      }
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+      });
+
+      applyPairId(getPairId());
+      updateStats();
+    })();
+  </script>
+  <script>
+    (() => {
+      let totalDone = 0;
+      ["lab01", "lab02", "lab03", "lab04"].forEach((id) => {
+        const el = document.querySelector(`[data-portal-lab="${id}"]`);
+        try {
+          const p = JSON.parse(localStorage.getItem(`pm_labs_progress_${id}_v1`) || '{"checks":{}}');
+          const done = Object.values(p.checks || {}).filter(Boolean).length;
+          totalDone += done;
+          if (el) {
+            el.textContent = done === 3 ? "✓ 3 / 3 checks complete" : `${done} / 3 checks complete`;
+            if (done === 3) el.style.color = "var(--cp-success)";
+          }
+        } catch {}
+      });
+      const totEl = document.getElementById("seriesTotalChecks");
+      if (totEl) totEl.textContent = `${totalDone} / 12 checks complete`;
+    })();
+  </script>
+</body>
+</html>

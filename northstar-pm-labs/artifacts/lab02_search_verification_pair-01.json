@@ -1,0 +1,61 @@
+{
+  "index_name": "idx-pair-01-runbooks",
+  "checks": [
+    {
+      "label": "1. Unfiltered timeout query",
+      "query": "timeout latency pool exhaustion",
+      "filter": null,
+      "hits": [
+        {
+          "doc_id": "RB-104",
+          "service_name": "checkout-api",
+          "score": 5.709,
+          "title": "Checkout API \u2014 HTTP 504 Gateway Timeout & Redis Pool Exhaustion"
+        },
+        {
+          "doc_id": "PM-2026-01",
+          "service_name": "ledger-worker",
+          "score": 2.252,
+          "title": "Postmortem \u2014 August Settlement Batch Lock Contention"
+        },
+        {
+          "doc_id": "RB-103",
+          "service_name": "ledger-worker",
+          "score": 1.276,
+          "title": "Ledger Worker \u2014 Dead-Letter Queue & Timeout Recovery"
+        }
+      ]
+    },
+    {
+      "label": "2. Service-filtered checkout-api query",
+      "query": "504 gateway timeout redis pool",
+      "filter": "service_name eq 'checkout-api'",
+      "hits": [
+        {
+          "doc_id": "RB-104",
+          "service_name": "checkout-api",
+          "score": 9.836,
+          "title": "Checkout API \u2014 HTTP 504 Gateway Timeout & Redis Pool Exhaustion"
+        },
+        {
+          "doc_id": "PM-2026-02",
+          "service_name": "checkout-api",
+          "score": 2.147,
+          "title": "Postmortem \u2014 Checkout Redis Idle Timeout Regression"
+        },
+        {
+          "doc_id": "RB-101",
+          "service_name": "checkout-api",
+          "score": 0.301,
+          "title": "Checkout API \u2014 Payment Gateway Retry Storm Mitigation"
+        }
+      ]
+    },
+    {
+      "label": "3. Out-of-domain negative query",
+      "query": "mainframe DotMatrix ribbon replacement",
+      "filter": "service_name eq 'checkout-api'",
+      "hits": []
+    }
+  ]
+}

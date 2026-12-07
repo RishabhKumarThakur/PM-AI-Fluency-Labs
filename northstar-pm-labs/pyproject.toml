@@ -1,0 +1,14 @@
+[project]
+name = "northstar-pm-labs"
+version = "1.0.0"
+description = "Progressive 4-Lab AI Fluency Exercise Kit for Program Managers (MAF + Azure AI Search + SRE Triage)"
+requires-python = ">=3.10"
+dependencies = [
+    "agent-framework-core>=1.26.0",
+    "agent-framework-openai>=1.18.0",
+    "agent-framework-foundry>=1.16.0",
+    "azure-identity>=1.19.0",
+    "azure-search-documents>=12.0.0",
+    "pydantic>=2.7.0",
+    "python-dotenv>=1.0.1",
+]

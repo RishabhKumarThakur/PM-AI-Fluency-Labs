@@ -1,0 +1,30 @@
+{
+  "checkout-api": {
+    "owner_team": "Payments & Cart Core",
+    "tier": "Tier-1",
+    "slo_p95_ms": 350,
+    "deployment_region": "eu-west / us-east",
+    "oncall_channel": "#payments-cart-oncall"
+  },
+  "identity-sso": {
+    "owner_team": "Enterprise Identity",
+    "tier": "Tier-0",
+    "slo_p95_ms": 180,
+    "deployment_region": "eu-central",
+    "oncall_channel": "#identity-sso-oncall"
+  },
+  "ledger-worker": {
+    "owner_team": "Settlement Platform",
+    "tier": "Tier-1",
+    "slo_p95_ms": 1200,
+    "deployment_region": "us-east",
+    "oncall_channel": "#settlement-ledger-oncall"
+  },
+  "notification-hub": {
+    "owner_team": "Customer Messaging",
+    "tier": "Tier-2",
+    "slo_p95_ms": 2500,
+    "deployment_region": "global",
+    "oncall_channel": "#messaging-hub-oncall"
+  }
+}

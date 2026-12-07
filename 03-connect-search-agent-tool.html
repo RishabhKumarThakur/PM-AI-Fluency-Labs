@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 03: Connect Search as an agent tool | AI Fluency Labs for Program Managers</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    code, pre, .mono { font-family: Consolas, "Courier New", Courier, monospace; }
+    a { color: var(--cp-link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--cp-surface);
+      border-bottom: 1px solid var(--cp-border);
+      padding: 10px 24px;
+    }
+    .top-nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .course-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .course-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .course-title { font-size: 15px; font-weight: 600; color: var(--cp-text); display: block; }
+    .course-sub { font-size: 12px; color: var(--cp-text-muted); display: block; }
+    .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+    .lab-pills {
+      display: inline-flex;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .lab-pill {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cp-text-soft);
+      text-decoration: none;
+    }
+    .lab-pill:hover { background: var(--cp-surface); color: var(--cp-text); text-decoration: none; }
+    .lab-pill.active { background: var(--cp-accent); color: var(--cp-accent-fg); }
+    .ctrl-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .ctrl-btn:hover { background: var(--cp-surface-soft); border-color: var(--cp-border-strong); text-decoration: none; }
+    .ctrl-btn.primary { background: var(--cp-accent); border-color: var(--cp-accent); color: var(--cp-accent-fg); }
+    .ctrl-btn.primary:hover { background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
+    .pair-badge { background: var(--cp-accent-soft); border-color: var(--cp-accent); color: var(--cp-accent); }
+
+    .pair-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 310px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--cp-shadow);
+      z-index: 80;
+    }
+    .pair-popover.open { display: block; }
+    .pair-popover label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .pair-input-row { display: flex; gap: 6px; }
+    .pair-input {
+      flex: 1;
+      min-width: 0;
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--cp-border-strong);
+      background: var(--cp-bg-elevated);
+      color: var(--cp-text);
+    }
+    .pair-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-chip {
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface-soft);
+      color: var(--cp-text-soft);
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 96px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .page-shell > * { min-width: 0; }
+    @media (max-width: 960px) {
+      .page-shell { grid-template-columns: minmax(0, 1fr); }
+      .toc-sidebar { position: static !important; }
+    }
+
+    .toc-sidebar { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--cp-text) 8%, transparent);
+    }
+    .sidebar-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cp-text-muted);
+      margin: 0 0 10px;
+    }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .toc-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 0.625rem;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--cp-text-soft);
+      border-left: 3px solid transparent;
+      text-decoration: none;
+    }
+    .toc-link:hover { background: var(--cp-surface-soft); color: var(--cp-text); text-decoration: none; }
+    .toc-link.active {
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      border-left-color: var(--cp-accent);
+      font-weight: 600;
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--cp-success); transition: width 0.25s ease; }
+    .progress-stat { font-size: 12px; color: var(--cp-text-muted); display: flex; justify-content: space-between; }
+
+    article.lab-article {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--cp-text) 8%, transparent);
+    }
+    @media (max-width: 640px) { article.lab-article { padding: 24px 18px; } }
+
+    .lab-eyebrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .meta-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text-soft);
+    }
+    .meta-chip.accent {
+      background: var(--cp-accent-soft);
+      border-color: color-mix(in srgb, var(--cp-accent) 40%, var(--cp-border));
+      color: var(--cp-accent);
+    }
+    .meta-chip.live {
+      background: color-mix(in srgb, var(--cp-success) 12%, var(--cp-surface));
+      border-color: color-mix(in srgb, var(--cp-success) 45%, var(--cp-border));
+      color: var(--cp-success);
+    }
+
+    h1 { font-size: 2.15rem; font-weight: 600; line-height: 1.22; margin: 0 0 12px; letter-spacing: -0.01em; }
+    .lab-lead { font-size: 1.08rem; color: var(--cp-text-soft); margin: 0 0 24px; }
+
+    .arc-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 20px 0 28px;
+      padding: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+    }
+    @media (max-width: 720px) { .arc-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .arc-step {
+      padding: 8px 10px;
+      border-radius: 0.625rem;
+      font-size: 12px;
+      border: 1px solid transparent;
+      color: var(--cp-text-muted);
+      text-decoration: none;
+      display: block;
+      min-width: 0;
+    }
+    .arc-step:hover { background: var(--cp-surface); border-color: var(--cp-border); text-decoration: none; }
+    .arc-step.done-prev { border-color: color-mix(in srgb, var(--cp-success) 45%, var(--cp-border)); color: var(--cp-text); }
+    .arc-step.current { background: var(--cp-surface); border-color: var(--cp-accent); color: var(--cp-text); }
+    .arc-step strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cp-accent); }
+    .arc-step.done-prev strong { color: var(--cp-success); }
+
+    .guide-box {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .guide-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--cp-accent-soft);
+      border: 1px solid var(--cp-accent);
+      color: var(--cp-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .guide-body { min-width: 0; flex: 1; }
+    .guide-body p { margin: 0 0 8px; font-size: 14.5px; }
+    .guide-body details, details.output-drawer, details.troubleshoot-drawer {
+      margin-top: 10px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 10px 14px;
+      font-size: 13.5px;
+    }
+    details.output-drawer { background: var(--cp-bg-elevated); margin: 10px 0 6px; }
+    details.troubleshoot-drawer { background: var(--cp-bg-elevated); margin-bottom: 10px; }
+    .guide-body summary, details.output-drawer summary, details.troubleshoot-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--cp-accent);
+    }
+    details.output-drawer pre {
+      margin: 10px 0 2px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    details.output-drawer pre code {
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    .time-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      font-size: 14px;
+      margin: 20px 0;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin: 40px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--cp-border);
+      scroll-margin-top: 90px;
+    }
+    h3 { font-size: 1.18rem; font-weight: 600; margin: 28px 0 12px; }
+    p { margin: 0 0 14px; }
+    p code, li code, td code, summary code, figcaption code {
+      font-size: 0.875em;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-accent);
+      border-radius: 5px;
+      padding: 1px 6px;
+      word-break: break-word;
+    }
+
+    ol.lab-steps { list-style: none; padding: 0; margin: 16px 0 24px; }
+    ol.lab-steps > li {
+      min-width: 0;
+      max-width: 100%;
+      position: relative;
+      padding: 14px 16px 14px 52px;
+      margin-bottom: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      transition: border-color 0.15s ease;
+    }
+    ol.lab-steps > li.step-done { border-color: color-mix(in srgb, var(--cp-success) 55%, var(--cp-border)); }
+    .step-check-btn {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1.5px solid var(--cp-border-strong);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .step-check-btn:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+    ol.lab-steps > li.step-done .step-check-btn {
+      background: var(--cp-success);
+      border-color: var(--cp-success);
+      color: var(--cp-surface);
+    }
+    ol.lab-steps > li ul { margin: 10px 0 4px; padding-left: 20px; }
+    ol.lab-steps > li ul li { margin-bottom: 6px; }
+
+    blockquote.callout {
+      margin: 16px 0;
+      padding: 14px 18px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-left: 4px solid var(--cp-accent);
+      font-size: 14px;
+    }
+    blockquote.callout.tip { border-left-color: var(--cp-link); }
+    blockquote.callout.warn { border-left-color: var(--cp-warning); }
+    blockquote.callout strong.callout-title {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .code-block {
+      min-width: 0;
+      max-width: 100%;
+      margin: 14px 0 14px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      overflow: hidden;
+      background: var(--cp-surface);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--cp-surface-soft);
+      border-bottom: 1px solid var(--cp-border);
+      font-size: 12px;
+      color: var(--cp-text-muted);
+      gap: 8px;
+    }
+    .code-lang { font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--cp-accent-soft); border-color: var(--cp-accent); color: var(--cp-accent); }
+    .code-block pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 1.55;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+    }
+    .code-block pre code { border: none; padding: 0; background: transparent; color: inherit; font-size: inherit; word-break: normal; }
+
+    /* MS Learn-style Embedded Lab Screenshots */
+    figure.lab-shot {
+      margin: 16px 0 18px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    figure.lab-shot a { display: block; }
+    figure.lab-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--cp-border);
+    }
+    figure.lab-shot figcaption {
+      font-size: 12.5px;
+      color: var(--cp-text-muted);
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+
+    .visual-frame {
+      margin: 18px 0;
+      padding: 18px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .visual-frame svg { max-width: 100%; height: auto; }
+    .visual-caption { font-size: 12.5px; color: var(--cp-text-muted); margin-top: 10px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin: 14px 0; }
+    .lab-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .lab-table th, .lab-table td { padding: 10px 14px; border-bottom: 1px solid var(--cp-border); text-align: left; vertical-align: top; }
+    .lab-table th {
+      background: var(--cp-surface-soft);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cp-text-muted);
+    }
+
+    .checks-box, .quiz-box {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--cp-border);
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--cp-success); flex-shrink: 0; }
+
+    .quiz-q { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--cp-border); }
+    .quiz-q:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .quiz-q-title { font-weight: 600; font-size: 14.5px; margin-bottom: 10px; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .quiz-opt-btn:hover { border-color: var(--cp-border-strong); background: var(--cp-surface-soft); }
+    .quiz-opt-btn.correct {
+      border-color: var(--cp-success);
+      background: color-mix(in srgb, var(--cp-success) 12%, var(--cp-surface));
+    }
+    .quiz-opt-btn.wrong {
+      border-color: var(--cp-danger);
+      background: color-mix(in srgb, var(--cp-danger) 12%, var(--cp-surface));
+    }
+    .quiz-feedback {
+      display: none;
+      margin-top: 8px;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+    }
+    .quiz-feedback.show { display: block; }
+
+    .pager-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--cp-border);
+    }
+    @media (max-width: 640px) { .pager-grid { grid-template-columns: 1fr; } }
+    .pager-card {
+      display: block;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text);
+      text-decoration: none;
+    }
+    .pager-card:hover { border-color: var(--cp-accent); text-decoration: none; }
+    .pager-dir { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cp-accent); }
+    .pager-title { font-size: 15px; font-weight: 600; margin-top: 4px; }
+
+    footer.lab-footer {
+      border-top: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--cp-text-muted);
+    }
+  </style>
+</head>
+<body data-lab-id="lab03">
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <div class="course-brand">
+        <span class="course-badge">03</span>
+        <div>
+          <span class="course-title">AI Fluency Labs for Program Managers</span>
+          <span class="course-sub">RG: AI-Fluency-labs · MAF 1.26 · Azure AI Search · SRE Triage</span>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <nav class="lab-pills" aria-label="Lab switcher">
+          <a class="lab-pill" href="index.html">⌂ Home</a>
+          <a class="lab-pill" href="01-maf-first-tool.html">Lab 01</a>
+          <a class="lab-pill" href="02-azure-ai-search-index.html">Lab 02</a>
+          <a class="lab-pill active" href="03-connect-search-agent-tool.html">Lab 03</a>
+          <a class="lab-pill" href="04-sre-diagnostic-flow.html">Lab 04</a>
+        </nav>
+        <button type="button" class="ctrl-btn pair-badge" id="pairBtn" title="Click to customize your PM Pair ID across all 4 labs">
+          👥 Pair: <span class="mono" data-pair-display>pair-01</span> ▾
+        </button>
+        <button type="button" class="ctrl-btn" id="themeToggleBtn" title="Toggle light/dark theme">◐ Theme</button>
+
+        <div class="pair-popover" id="pairPopover" role="dialog" aria-label="Set PM Pair Identifier">
+          <label for="pairInput">Set your PM Pair ID (syncs across Labs 01–04):</label>
+          <div class="pair-input-row">
+            <input type="text" id="pairInput" class="pair-input" value="pair-01" maxlength="28" />
+            <button type="button" class="ctrl-btn primary" id="pairSaveBtn">Apply</button>
+          </div>
+          <div class="pair-presets">
+            <button type="button" class="preset-chip" data-pair-preset="pair-01">pair-01</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-02">pair-02</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-03">pair-03</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-04">pair-04</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="toc-sidebar" aria-label="Table of contents">
+      <div class="sidebar-card">
+        <div class="sidebar-heading">On this page</div>
+        <ul class="toc-list" id="tocList"></ul>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-heading">Lab 03 Progress</div>
+        <div class="progress-stat">
+          <span id="stepStatText">0 / 0 steps</span>
+          <strong id="stepPctText">0%</strong>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="stepProgressFill"></div>
+        </div>
+        <div class="progress-stat" style="margin-top:8px;">
+          <span>Completion checks</span>
+          <strong id="checkStatText">0 / 3</strong>
+        </div>
+        <button type="button" class="ctrl-btn" id="resetLabBtn" style="width:100%; justify-content:center; margin-top:12px;">↺ Reset Lab 03 Checks</button>
+      </div>
+    </aside>
+
+    <article class="lab-article">
+      <div class="lab-eyebrow">
+        <span class="meta-chip accent">Exercise 03 of 04</span>
+        <span class="meta-chip live">● Live Verified: MAF + Azure AI Search</span>
+        <span class="meta-chip">Unites Lab 01 + Lab 02</span>
+      </div>
+
+      <h1>Connect Search as an agent tool</h1>
+      <p class="lab-lead">Connect the previous week's index; inspect retrieval, citations and failures.</p>
+
+      <nav class="arc-ribbon" aria-label="4-Lab Progressive Path">
+        <a class="arc-step done-prev" href="01-maf-first-tool.html"><strong>✓ Lab 01 · Built</strong>MAF &amp; harmless service tool</a>
+        <a class="arc-step done-prev" href="02-azure-ai-search-index.html"><strong>✓ Lab 02 · Built</strong>Pair-specific AI Search index</a>
+        <a class="arc-step current" href="03-connect-search-agent-tool.html"><strong>● Lab 03 · Current</strong>Connect Search as agent tool</a>
+        <a class="arc-step" href="04-sre-diagnostic-flow.html"><strong>Lab 04 · Upcoming</strong>Add the SRE diagnostic flow</a>
+      </nav>
+
+      <div class="guide-box">
+        <div class="guide-avatar" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+          </svg>
+        </div>
+        <div class="guide-body">
+          <p><strong>Weeks 1 and 2 converge today!</strong></p>
+          <p>You will now wrap last week's pair index (<code>idx-__PAIR_ID__-runbooks</code> on <code>srch-fluency-pm-ns01</code>) in a second MAF <code>@tool</code> alongside Lab 01's <code>get_service_info</code>. Your PM focus is <strong>verifiable citations and failure resilience</strong>: proving that <code>gpt-5.4-mini</code> cites <code>[doc_id]</code>, flags <code>approval_required</code> steps, and degrades gracefully when retrieval finds zero matches or when Search is unreachable.</p>
+          <details>
+            <summary>Why testing Search outages is a core PM skill</summary>
+            <p style="margin-top:8px;">In production, downstream indexes time out, credentials expire, and new services launch before runbooks are written. Returning structured <code>no_matches</code> and <code>search_unavailable</code> payloads allows your assistant to still deliver confirmed catalog metadata (Lab 01) while transparently reporting what could not be verified.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="time-banner">
+        <span>⏱</span>
+        <span><strong>35 min hands-on</strong>. Missed Lab 02? Step 1 automatically verifies or restores <code>idx-__PAIR_ID__-runbooks</code> on <code>srch-fluency-pm-ns01</code>!</span>
+      </div>
+
+      <h2 id="verify-previous-weeks-pair-index">Verify last week's pair index</h2>
+      <ol class="lab-steps">
+        <li>
+          Activate your pair environment and run the Lab 02 checkpoint verifier to confirm <code>idx-__PAIR_ID__-runbooks</code> is live with all 8 synthetic documents:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>. .\setup.ps1 -PairId "__PAIR_ID__"
+python -m scripts.ensure_lab02_checkpoint --index "idx-__PAIR_ID__-runbooks"</code></pre>
+          </div>
+          <details class="output-drawer">
+            <summary>View live verified terminal output</summary>
+            <pre><code>[READY] Index 'idx-__PAIR_ID__-runbooks' verified with 8 documents.</code></pre>
+          </details>
+        </li>
+      </ol>
+
+      <h2 id="create-bounded-runbook-search-tool">Create a bounded runbook-search tool</h2>
+      <ol class="lab-steps">
+        <li>
+          Inspect <code>tools/runbook_search.py</code>. Note how <code>top_k</code> is clamped to <code>1..5</code>, single quotes in <code>service_name</code> are safely escaped, semantic search uses <code>runbook-semantic-config</code>, and <code>SIMULATE_SEARCH_OUTAGE=1</code> tests outage fallback:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>import json
+import os
+from typing import Annotated
+from pydantic import Field
+from azure.core.exceptions import AzureError
+from azure.identity import AzureCliCredential
+from azure.search.documents import SearchClient
+from agent_framework import tool
+
+@tool(approval_mode=&quot;never_require&quot;)
+def search_runbooks(
+    query: Annotated[str, Field(description=&quot;Symptom or troubleshooting keywords, e.g., &#x27;504 timeout redis pool&#x27;.&quot;)],
+    service_name: Annotated[str | None, Field(description=&quot;Optional service slug filter such as &#x27;checkout-api&#x27;.&quot;)] = None,
+    top_k: Annotated[int, Field(description=&quot;Maximum documents to retrieve (bounded 1 to 5).&quot;)] = 3,
+) -&gt; str:
+    &quot;&quot;&quot;Searches the pair&#x27;s Azure AI Search runbook and postmortem index for cited troubleshooting steps.&quot;&quot;&quot;
+    # Controlled fault-injection toggle for Failure Mode testing in Lab 03 Step 4
+    if os.environ.get(&quot;SIMULATE_SEARCH_OUTAGE&quot;) == &quot;1&quot;:
+        return json.dumps({
+            &quot;status&quot;: &quot;search_unavailable&quot;,
+            &quot;retry_attempts&quot;: 2,
+            &quot;error&quot;: &quot;Simulated transient Search timeout after 2 bounded retries.&quot;,
+            &quot;instruction&quot;: &quot;State that runbook retrieval is temporarily unavailable; do not invent remediation steps.&quot;,
+        })
+
+    bounded_k = max(1, min(top_k, 5))
+    index_name = os.environ[&quot;AZURE_SEARCH_INDEX_NAME&quot;]
+    safe_svc = service_name.strip().lower().replace(&quot;&#x27;&quot;, &quot;&#x27;&#x27;&quot;) if service_name else None
+    odata_filter = f&quot;service_name eq &#x27;{safe_svc}&#x27;&quot; if safe_svc else None
+
+    try:
+        client = SearchClient(
+            endpoint=os.environ[&quot;AZURE_SEARCH_ENDPOINT&quot;],
+            index_name=index_name,
+            credential=AzureCliCredential(),
+        )
+        try:
+            raw_hits = list(client.search(
+                search_text=query,
+                filter=odata_filter,
+                query_type=&quot;semantic&quot;,
+                semantic_configuration_name=&quot;runbook-semantic-config&quot;,
+                select=[&quot;doc_id&quot;, &quot;title&quot;, &quot;service_name&quot;, &quot;doc_type&quot;, &quot;last_reviewed&quot;, &quot;approval_required&quot;, &quot;content&quot;],
+                top=bounded_k,
+            ))
+        except AzureError:
+            # Graceful fallback for Free/Basic Search tiers where Semantic Ranker is disabled
+            raw_hits = list(client.search(
+                search_text=query,
+                filter=odata_filter,
+                select=[&quot;doc_id&quot;, &quot;title&quot;, &quot;service_name&quot;, &quot;doc_type&quot;, &quot;last_reviewed&quot;, &quot;approval_required&quot;, &quot;content&quot;],
+                top=bounded_k,
+            ))
+    except AzureError as exc:
+        return json.dumps({
+            &quot;status&quot;: &quot;search_unavailable&quot;,
+            &quot;index&quot;: index_name,
+            &quot;error&quot;: str(exc),
+        })
+
+    if not raw_hits:
+        return json.dumps({
+            &quot;status&quot;: &quot;no_matches&quot;,
+            &quot;index&quot;: index_name,
+            &quot;query&quot;: query,
+            &quot;filter&quot;: odata_filter,
+            &quot;matches&quot;: [],
+        })
+
+    matches = [
+        {
+            &quot;doc_id&quot;: h[&quot;doc_id&quot;],
+            &quot;title&quot;: h[&quot;title&quot;],
+            &quot;service_name&quot;: h[&quot;service_name&quot;],
+            &quot;doc_type&quot;: h[&quot;doc_type&quot;],
+            &quot;last_reviewed&quot;: h[&quot;last_reviewed&quot;],
+            &quot;approval_required&quot;: h[&quot;approval_required&quot;],
+            &quot;score&quot;: round(h[&quot;@search.score&quot;], 3),
+            &quot;content&quot;: h[&quot;content&quot;],
+        }
+        for h in raw_hits
+    ]
+    return json.dumps({&quot;status&quot;: &quot;ok&quot;, &quot;index&quot;: index_name, &quot;matches&quot;: matches})</code></pre>
+          </div>
+        </li>
+      </ol>
+
+      <h2 id="wire-citations-and-multi-tool-instructions">Wire citations and multi-tool instructions</h2>
+      <ol class="lab-steps">
+        <li>
+          Open <code>lab03/agent_grounded_search.py</code>, which registers <code>tools=[get_service_info, search_runbooks]</code> on <code>gpt-5.4-mini</code>:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>import argparse
+import asyncio
+import json
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from azure.identity import AzureCliCredential
+from agent_framework import Agent
+from agent_framework.openai import OpenAIChatClient
+from tools.service_info import get_service_info
+from tools.runbook_search import search_runbooks
+
+load_dotenv()
+
+PAIR_ID = os.environ.get(&quot;PAIR_ID&quot;, &quot;__PAIR_ID__&quot;)
+
+GROUNDED_INSTRUCTIONS = f&quot;&quot;&quot;
+You are the Project Northstar L1 Grounded Triage Assistant (Pair: {PAIR_ID}).
+Follow these mandatory grounding rules:
+1. Call `get_service_info` for service ownership/SLOs and `search_runbooks` for troubleshooting guidance.
+2. Cite `[doc_id]` and `(Last reviewed: YYYY-MM-DD)` on every runbook or postmortem claim.
+3. If a runbook step has `approval_required: true`, label it `[REQUIRES ENGINEER APPROVAL — DO NOT AUTO-EXECUTE]`.
+4. If `search_runbooks` returns `no_matches` or `search_unavailable`, explicitly report the gap. Never invent CLI commands or undocumented steps.
+&quot;&quot;&quot;.strip()
+
+async def inspect_turn(agent: Agent, label: str, prompt: str) -&gt; dict:
+    print(f&quot;\n{&#x27;=&#x27; * 72}\nSCENARIO: {label}\nPROMPT:   {prompt}\n{&#x27;=&#x27; * 72}&quot;)
+    response = await agent.run(prompt)
+    calls = []
+    for msg in response.messages:
+        for item in getattr(msg, &quot;contents&quot;, []) or []:
+            item_type = getattr(item, &quot;type&quot;, None)
+            if item_type == &quot;function_call&quot;:
+                print(f&quot;[CALL]   {item.name}({item.arguments})&quot;)
+                calls.append({&quot;tool&quot;: item.name, &quot;args&quot;: item.arguments})
+            elif item_type == &quot;function_result&quot;:
+                preview = str(item.result)[:180].replace(&quot;\n&quot;, &quot; &quot;)
+                print(f&quot;[RESULT] {preview}...&quot;)
+    print(f&quot;\nGROUNDED RESPONSE:\n{response.text}&quot;)
+    return {&quot;scenario&quot;: label, &quot;prompt&quot;: prompt, &quot;calls&quot;: calls, &quot;response&quot;: response.text}
+
+async def main() -&gt; None:
+    parser = argparse.ArgumentParser(description=&quot;Run Lab 03 multi-tool grounded search agent.&quot;)
+    parser.add_argument(&quot;--ask&quot;, help=&quot;Optional custom incident prompt to test live grounding.&quot;)
+    parser.add_argument(&quot;--simulate-outage&quot;, action=&quot;store_true&quot;, help=&quot;Force simulated Search outage.&quot;)
+    args = parser.parse_args()
+
+    client = OpenAIChatClient(
+        azure_endpoint=os.environ[&quot;AZURE_OPENAI_ENDPOINT&quot;],
+        model=os.environ.get(&quot;AZURE_OPENAI_MODEL&quot;, &quot;gpt-5.4-mini&quot;),
+        credential=AzureCliCredential(),
+    )
+    agent = Agent(
+        client=client,
+        name=&quot;northstar-l1-lab03&quot;,
+        instructions=GROUNDED_INSTRUCTIONS,
+        tools=[get_service_info, search_runbooks],
+    )
+
+    if args.ask:
+        if args.simulate_outage:
+            os.environ[&quot;SIMULATE_SEARCH_OUTAGE&quot;] = &quot;1&quot;
+        try:
+            await inspect_turn(agent, &quot;Custom PM Grounding Prompt&quot;, args.ask)
+        finally:
+            os.environ.pop(&quot;SIMULATE_SEARCH_OUTAGE&quot;, None)
+        return
+
+    logs = []
+    logs.append(await inspect_turn(
+        agent,
+        &quot;1. Cited Runbook + Catalog Lookup&quot;,
+        &quot;checkout-api is throwing HTTP 504 timeouts. Who owns it, what is its SLO, and what runbook steps apply?&quot;,
+    ))
+
+    logs.append(await inspect_turn(
+        agent,
+        &quot;2. Zero-Match Topic Guardrail&quot;,
+        &quot;What is the runbook procedure to rotate TLS certificates on legacy-fax-gateway?&quot;,
+    ))
+
+    os.environ[&quot;SIMULATE_SEARCH_OUTAGE&quot;] = &quot;1&quot;
+    logs.append(await inspect_turn(
+        agent,
+        &quot;3. Degraded Mode During Search Failure&quot;,
+        &quot;identity-sso latency spiked in EU. Tell me the owner, SLO, and runbook steps.&quot;,
+    ))
+    os.environ.pop(&quot;SIMULATE_SEARCH_OUTAGE&quot;, None)
+
+    out = Path(&quot;artifacts&quot;) / f&quot;lab03_retrieval_trace_{PAIR_ID}.json&quot;
+    out.parent.mkdir(exist_ok=True)
+    out.write_text(json.dumps(logs, indent=2), encoding=&quot;utf-8&quot;)
+    print(f&quot;\n[OK] Saved Lab 03 trace -&gt; {out}&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())</code></pre>
+          </div>
+        </li>
+      </ol>
+
+      <h2 id="inspect-retrieval-citations-and-failures">Inspect retrieval, citations, and failures</h2>
+      <ol class="lab-steps">
+        <li>
+          Execute the three-scenario evaluation suite against live Azure OpenAI + Azure AI Search:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python -m lab03.agent_grounded_search</code></pre>
+          </div>
+          <figure class="lab-shot">
+            <a href="media/lab03-grounded-citations.png" target="_blank" rel="noopener noreferrer" title="Click to open full-resolution screenshot">
+              <img src="media/lab03-grounded-citations.png" alt="Live multi-tool trace in Lab 03 combining get_service_info and search_runbooks with RB-104 citations and approval warnings." />
+            </a>
+            <figcaption>Screenshot: Live multi-tool trace uniting Lab 01 service metadata and Lab 02 <code>[RB-104]</code> / <code>[PM-2026-02]</code> citations. <em>(Click image to view full size.)</em></figcaption>
+          </figure>
+          <figure class="lab-shot">
+            <a href="media/lab03-outage-degradation.png" target="_blank" rel="noopener noreferrer" title="Click to open full-resolution screenshot">
+              <img src="media/lab03-outage-degradation.png" alt="Lab 03 zero-match guardrail on legacy-fax-gateway and graceful degradation during simulated search outage on identity-sso." />
+            </a>
+            <figcaption>Screenshot: Failure-mode verification — <code>legacy-fax-gateway</code> refuses undocumented steps and <code>SIMULATE_SEARCH_OUTAGE=1</code> degrades gracefully. <em>(Click image to view full size.)</em></figcaption>
+          </figure>
+        </li>
+        <li>
+          Test another service interactively with your partner using <code>--ask</code> (and optionally add <code>--simulate-outage</code> to see degraded mode on any question):
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python -m lab03.agent_grounded_search --ask "ledger-worker settlement batch timed out — who owns it and what runbook steps apply?"</code></pre>
+          </div>
+          <details class="output-drawer">
+            <summary>View live verified terminal output</summary>
+            <pre><code>[CALL]   get_service_info({"service_name":"ledger-worker"})
+[CALL]   search_runbooks({"query":"ledger-worker settlement batch timed out","service_name":"ledger-worker","top_k":5})
+
+GROUNDED RESPONSE:
+`ledger-worker` is owned by **Settlement Platform** (Tier-1, p95 SLO: **1200 ms**, `#settlement-ledger-oncall`).
+- **[RB-103] Ledger Worker — Dead-Letter Queue &amp; Timeout Recovery** (Last reviewed: 2026-08-21)
+  - Step 1 (Read-Only): Inspect DLQ poison message schema version and lock wait duration.
+  - Step 2 [REQUIRES ENGINEER APPROVAL — DO NOT AUTO-EXECUTE]: Replay quarantined settlement batch after schema patch.
+- **[PM-2026-01] Postmortem — August Settlement Batch Lock Contention** (Last reviewed: 2026-08-29)</code></pre>
+          </details>
+        </li>
+      </ol>
+
+      <h2 id="knowledge-check">Knowledge check</h2>
+      <div class="quiz-box">
+        <div class="quiz-q" data-quiz-id="l3q1" data-correct="c" data-explain="Graceful degradation preserves verified signals from healthy tools (get_service_info) while explicitly disclosing which evidence source failed (search_unavailable).">
+          <div class="quiz-q-title">1. During Scenario 3 (<code>SIMULATE_SEARCH_OUTAGE=1</code>), what is the right behavior when an engineer asks for owner, SLO, and runbook steps on <code>identity-sso</code>?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt-btn" data-opt="a">A. Fall back to pretraining memory to generate generic SSO shell commands without mentioning Search failed.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="b">B. Crash with an unhandled Python stack trace.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="c">C. Return confirmed owner &amp; SLO metadata from <code>get_service_info</code> and explicitly flag that runbook retrieval is temporarily unavailable.</button>
+          </div>
+          <div class="quiz-feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-q" data-quiz-id="l3q2" data-correct="a" data-explain="Surfacing doc_id + last_reviewed + approval_required lets engineers verify freshness and prevents L1 responders from running restricted production changes.">
+          <div class="quiz-q-title">2. Why does <code>search_runbooks</code> return <code>doc_id</code>, <code>last_reviewed</code>, and <code>approval_required</code> alongside <code>content</code>?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt-btn" data-opt="a">A. So responses carry verifiable source citations, freshness dates, and explicit human-approval warnings.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="b">B. Because Azure AI Search requires at least 7 selected columns on every query.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="c">C. To allow the agent to overwrite stale runbooks automatically.</button>
+          </div>
+          <div class="quiz-feedback" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <h2 id="completion-checks">Completion checks &amp; troubleshooting</h2>
+      <div class="checks-box">
+        <label class="check-item">
+          <input type="checkbox" data-check-idx="0" />
+          <span><strong>1. Previous week's index connected:</strong> <code>search_runbooks</code> queries live <code>idx-__PAIR_ID__-runbooks</code> with bounded <code>top_k</code> and service filtering.</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-check-idx="1" />
+          <span><strong>2. Citations &amp; zero-match guardrails verified:</strong> <code>checkout-api</code> cites <code>[RB-104]</code> + approval warnings, while <code>legacy-fax-gateway</code> refuses to invent steps.</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-check-idx="2" />
+          <span><strong>3. Outage resilience proven:</strong> Simulated search failure preserves Lab 01 catalog facts while surfacing an explicit <code>search_unavailable</code> notice.</span>
+        </label>
+      </div>
+
+      <details class="troubleshoot-drawer">
+        <summary>Troubleshooting common Lab 03 snags</summary>
+        <ul style="margin-top:8px;">
+          <li><strong>All queries return <code>search_unavailable</code>:</strong> Ensure <code>$env:SIMULATE_SEARCH_OUTAGE</code> is cleared (<code>Remove-Item Env:SIMULATE_SEARCH_OUTAGE -ErrorAction SilentlyContinue</code>).</li>
+          <li><strong>Missing index error:</strong> Run <code>python -m scripts.ensure_lab02_checkpoint --index "idx-__PAIR_ID__-runbooks"</code>.</li>
+        </ul>
+      </details>
+
+      <h2 id="clean-up">Keep your tools &amp; index for Lab 04</h2>
+      <p>Keep <code>idx-__PAIR_ID__-runbooks</code> live on <code>srch-fluency-pm-ns01</code> for <strong>Lab 04</strong>, where you will add confirmation-gated SRE diagnostics, cross-session status recovery, and automated Incident Brief generation.</p>
+
+      <nav class="pager-grid" aria-label="Lab pagination">
+        <a class="pager-card" href="02-azure-ai-search-index.html">
+          <span class="pager-dir">← Previous Exercise</span>
+          <div class="pager-title">Lab 02: Create an Azure AI Search index</div>
+        </a>
+        <a class="pager-card" href="04-sre-diagnostic-flow.html" style="text-align:right;">
+          <span class="pager-dir">Next Exercise (Capstone) →</span>
+          <div class="pager-title">Lab 04: Add the SRE diagnostic flow</div>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="lab-footer">
+    AI Fluency Labs for Program Managers &nbsp;|&nbsp; Verified Live in Azure RG <code class="mono">AI-Fluency-labs</code> &nbsp;|&nbsp; Companion kit: <code class="mono">./northstar-pm-labs/</code>
+  </footer>
+
+  <script>
+    (() => {
+      const LAB_ID = document.body.getAttribute("data-lab-id") || "lab01";
+      const PAIR_KEY = "pm_labs_pair_id_v1";
+      const PROGRESS_KEY = `pm_labs_progress_${LAB_ID}_v1`;
+
+      const parameterizedCodes = Array.from(document.querySelectorAll("code")).filter((el) =>
+        el.textContent.includes("__PAIR_ID__")
+      );
+      parameterizedCodes.forEach((el) => { el.dataset.rawTemplate = el.textContent; });
+
+      function getPairId() {
+        try { return localStorage.getItem(PAIR_KEY) || "pair-01"; } catch { return "pair-01"; }
+      }
+      function sanitizePairId(val) {
+        return (val || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "pair-01";
+      }
+      function setPairId(val) {
+        const clean = sanitizePairId(val);
+        try { localStorage.setItem(PAIR_KEY, clean); } catch {}
+        applyPairId(clean);
+      }
+      function applyPairId(pairId) {
+        document.querySelectorAll("[data-pair-display]").forEach((el) => { el.textContent = pairId; });
+        parameterizedCodes.forEach((el) => {
+          el.textContent = (el.dataset.rawTemplate || "").replace(/__PAIR_ID__/g, pairId);
+        });
+        const inp = document.getElementById("pairInput");
+        if (inp) inp.value = pairId;
+      }
+
+      const pairBtn = document.getElementById("pairBtn");
+      const pairPopover = document.getElementById("pairPopover");
+      const pairInput = document.getElementById("pairInput");
+      const pairSaveBtn = document.getElementById("pairSaveBtn");
+
+      if (pairBtn && pairPopover) {
+        pairBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          pairPopover.classList.toggle("open");
+          if (pairPopover.classList.contains("open") && pairInput) {
+            pairInput.value = getPairId();
+            pairInput.focus();
+            pairInput.select();
+          }
+        });
+        pairPopover.addEventListener("click", (e) => e.stopPropagation());
+        document.addEventListener("click", () => pairPopover.classList.remove("open"));
+      }
+      if (pairSaveBtn && pairInput) {
+        const commitPair = () => {
+          setPairId(pairInput.value);
+          pairPopover.classList.remove("open");
+        };
+        pairSaveBtn.addEventListener("click", commitPair);
+        pairInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); commitPair(); }
+          if (e.key === "Escape") { pairPopover.classList.remove("open"); }
+        });
+      }
+      document.querySelectorAll("[data-pair-preset]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          setPairId(chip.getAttribute("data-pair-preset"));
+          pairPopover.classList.remove("open");
+        });
+      });
+
+      const tocList = document.getElementById("tocList");
+      const headings = Array.from(document.querySelectorAll("article.lab-article h2[id]"));
+      if (tocList) {
+        headings.forEach((h) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.className = "toc-link";
+          a.href = `#${h.id}`;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+        const tocLinks = Array.from(tocList.querySelectorAll(".toc-link"));
+        const updateScrollSpy = () => {
+          let activeIdx = 0;
+          headings.forEach((h, idx) => {
+            if (h.getBoundingClientRect().top <= 135) activeIdx = idx;
+          });
+          tocLinks.forEach((link, idx) => link.classList.toggle("active", idx === activeIdx));
+        };
+        window.addEventListener("scroll", updateScrollSpy, { passive: true });
+        updateScrollSpy();
+      }
+
+      document.querySelectorAll(".code-block").forEach((block) => {
+        const btn = block.querySelector(".copy-btn");
+        const code = block.querySelector("pre code");
+        if (!btn || !code) return;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            btn.textContent = "✓ Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = code.textContent;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            btn.textContent = "✓ Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+          }
+        });
+      });
+
+      function loadProgress() {
+        try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{"steps":{},"checks":{},"quiz":{}}'); }
+        catch { return { steps: {}, checks: {}, quiz: {} }; }
+      }
+      let progress = loadProgress();
+      if (!progress.quiz) progress.quiz = {};
+      function saveProgress() {
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch {}
+      }
+
+      const stepItems = Array.from(document.querySelectorAll("ol.lab-steps > li"));
+      stepItems.forEach((li, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "step-check-btn";
+        btn.setAttribute("aria-label", `Mark step ${idx + 1} complete`);
+        const renderBtn = () => {
+          const done = Boolean(progress.steps[idx]);
+          li.classList.toggle("step-done", done);
+          btn.textContent = done ? "✓" : String(idx + 1);
+        };
+        btn.addEventListener("click", () => {
+          progress.steps[idx] = !progress.steps[idx];
+          saveProgress();
+          renderBtn();
+          updateStats();
+        });
+        renderBtn();
+        li.prepend(btn);
+      });
+
+      const checkInputs = Array.from(document.querySelectorAll("[data-check-idx]"));
+      checkInputs.forEach((inp) => {
+        const cIdx = inp.getAttribute("data-check-idx");
+        inp.checked = Boolean(progress.checks[cIdx]);
+        inp.addEventListener("change", () => {
+          progress.checks[cIdx] = inp.checked;
+          saveProgress();
+          updateStats();
+        });
+      });
+
+      document.querySelectorAll(".quiz-q").forEach((qEl) => {
+        const qId = qEl.getAttribute("data-quiz-id");
+        const correctOpt = qEl.getAttribute("data-correct");
+        const fb = qEl.querySelector(".quiz-feedback");
+        const btns = Array.from(qEl.querySelectorAll(".quiz-opt-btn"));
+
+        const applyChoice = (chosen) => {
+          btns.forEach((b) => {
+            b.classList.remove("correct", "wrong");
+            const opt = b.getAttribute("data-opt");
+            if (opt === chosen) {
+              b.classList.add(opt === correctOpt ? "correct" : "wrong");
+            }
+          });
+          if (fb && chosen) {
+            fb.classList.add("show");
+            const prefix = chosen === correctOpt ? "✓ Correct — " : "✕ Not quite — ";
+            fb.textContent = prefix + (qEl.getAttribute("data-explain") || "");
+          }
+        };
+
+        if (progress.quiz[qId]) applyChoice(progress.quiz[qId]);
+        btns.forEach((b) => {
+          b.addEventListener("click", () => {
+            const opt = b.getAttribute("data-opt");
+            progress.quiz[qId] = opt;
+            saveProgress();
+            applyChoice(opt);
+          });
+        });
+      });
+
+      function updateStats() {
+        const doneSteps = stepItems.filter((_, idx) => progress.steps[idx]).length;
+        const totalSteps = stepItems.length;
+        const doneChecks = checkInputs.filter((inp) => inp.checked).length;
+        const totalUnits = totalSteps + checkInputs.length;
+        const pct = totalUnits ? Math.round(((doneSteps + doneChecks) / totalUnits) * 100) : 0;
+
+        const stEl = document.getElementById("stepStatText");
+        const pctEl = document.getElementById("stepPctText");
+        const fillEl = document.getElementById("stepProgressFill");
+        const chkEl = document.getElementById("checkStatText");
+        if (stEl) stEl.textContent = `${doneSteps} / ${totalSteps} steps`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (chkEl) chkEl.textContent = `${doneChecks} / ${checkInputs.length}`;
+      }
+
+      const resetBtn = document.getElementById("resetLabBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          progress = { steps: {}, checks: {}, quiz: {} };
+          saveProgress();
+          stepItems.forEach((li, idx) => {
+            li.classList.remove("step-done");
+            const btn = li.querySelector(".step-check-btn");
+            if (btn) btn.textContent = String(idx + 1);
+          });
+          checkInputs.forEach((inp) => { inp.checked = false; });
+          document.querySelectorAll(".quiz-opt-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+          document.querySelectorAll(".quiz-feedback").forEach((f) => f.classList.remove("show"));
+          updateStats();
+        });
+      }
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+      });
+
+      applyPairId(getPairId());
+      updateStats();
+    })();
+  </script>
+</body>
+</html>

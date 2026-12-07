@@ -1,0 +1,47 @@
+[
+  {
+    "scenario": "1. Cited Runbook + Catalog Lookup",
+    "prompt": "checkout-api is throwing HTTP 504 timeouts. Who owns it, what is its SLO, and what runbook steps apply?",
+    "calls": [
+      {
+        "tool": "get_service_info",
+        "args": "{\"service_name\":\"checkout-api\"}"
+      },
+      {
+        "tool": "search_runbooks",
+        "args": "{\"query\":\"HTTP 504 timeout\", \"service_name\":\"checkout-api\", \"top_k\":5}"
+      }
+    ],
+    "response": "`checkout-api` is owned by **Payments & Cart Core**. It is **Tier-1**, with a **p95 latency SLO of 350 ms**, and its deployment regions are **eu-west / us-east**. On-call channel: **#payments-cart-oncall**.\n\nRelevant runbook guidance for **HTTP 504 timeouts**:\n- **[RB-104] Checkout API \u2014 HTTP 504 Gateway Timeout & Redis Pool Exhaustion** *(Last reviewed: 2026-10-15)*  \n  - Step 1 **(Read-Only):** Check active Redis connection pool saturation and recent build deployments in the last 60 minutes.\n  - Step 2 **(Read-Only):** Check downstream `identity-sso` p95 latency to rule out auth cascading delays.\n  - Step 3 **[REQUIRES ENGINEER APPROVAL \u2014 DO NOT AUTO-EXECUTE]** Resize Redis maxclients pool or roll back offending build deployment.\n- **[PM-2026-02] Postmortem \u2014 Checkout Redis Idle Timeout Regression** *(Last reviewed: 2026-10-19)*  \n  - Root cause noted: lowering idle connection timeout caused connection churn under EU peak load while `identity-sso` remained healthy (<180 ms). Remediation required on-call approval to roll back build config.\n- **[RB-101] Checkout API \u2014 Payment Gateway Retry Storm Mitigation** *(Last reviewed: 2026-09-12)*  \n  - Step 1 **(Read-Only):** Inspect upstream processor status page and retry queue depth metric.\n  - Step 2 **[REQUIRES ENGINEER APPROVAL \u2014 DO NOT AUTO-EXECUTE]** Enable adaptive circuit-breaker flag `checkout.cb.adaptive=true`.\n\nIf you want, I can also help you prioritize which read-only checks to do first for the 504s."
+  },
+  {
+    "scenario": "2. Zero-Match Topic Guardrail",
+    "prompt": "What is the runbook procedure to rotate TLS certificates on legacy-fax-gateway?",
+    "calls": [
+      {
+        "tool": "get_service_info",
+        "args": "{\"service_name\":\"legacy-fax-gateway\"}"
+      },
+      {
+        "tool": "search_runbooks",
+        "args": "{\"query\":\"TLS certificate rotation rotate TLS certificates legacy-fax-gateway\",\"service_name\":\"legacy-fax-gateway\",\"top_k\":5}"
+      }
+    ],
+    "response": "I couldn\u2019t find grounded guidance for `legacy-fax-gateway`.\n\n- `get_service_info` returned `not_found` for `legacy-fax-gateway`; the known services in this pair\u2019s catalog are `checkout-api`, `identity-sso`, `ledger-worker`, and `notification-hub`.\n- `search_runbooks` returned `no_matches` for TLS certificate rotation on `legacy-fax-gateway`.\n\nSo I can\u2019t provide an approved runbook procedure without inventing undocumented steps. If you want, I can help you:\n1. search for a differently named service alias, or\n2. look up a related known service\u2019s certificate rotation runbook if `legacy-fax-gateway` was renamed."
+  },
+  {
+    "scenario": "3. Degraded Mode During Search Failure",
+    "prompt": "identity-sso latency spiked in EU. Tell me the owner, SLO, and runbook steps.",
+    "calls": [
+      {
+        "tool": "get_service_info",
+        "args": "{\"service_name\":\"identity-sso\"}"
+      },
+      {
+        "tool": "search_runbooks",
+        "args": "{\"query\":\"latency spiked EU identity-sso\",\"service_name\":\"identity-sso\",\"top_k\":5}"
+      }
+    ],
+    "response": "Here\u2019s the grounded info for **identity-sso**:\n\n- **Owner team:** Enterprise Identity\n- **Tier:** Tier-0\n- **p95 latency SLO:** 180 ms\n- **Deployment region:** eu-central\n- **On-call channel:** `#identity-sso-oncall`\n\nRunbook lookup is **temporarily unavailable**:\n- `search_runbooks` returned **`search_unavailable`** due to a transient search timeout after bounded retries.\n\nI can\u2019t provide runbook steps right now because I don\u2019t have retrievable guidance, and I shouldn\u2019t invent remediation steps."
+  }
+]

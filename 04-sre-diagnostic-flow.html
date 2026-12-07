@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab 04: Add the SRE diagnostic flow | AI Fluency Labs for Program Managers</title>
+  <script>
+    (() => {
+      const param = new URLSearchParams(window.location.search).get("scoutTheme");
+      const theme =
+        param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --cp-bg: #f7f4ef;
+      --cp-bg-elevated: #fcfbf8;
+      --cp-surface: #ffffff;
+      --cp-surface-soft: #f5f5f5;
+      --cp-border: #dedede;
+      --cp-border-strong: #919191;
+      --cp-text: #242424;
+      --cp-text-muted: #5c5c5c;
+      --cp-text-soft: #6f6f6f;
+      --cp-accent: #b11f4b;
+      --cp-accent-hover: #9a1a41;
+      --cp-accent-soft: rgba(177, 31, 75, 0.08);
+      --cp-accent-fg: #ffffff;
+      --cp-success: #16a34a;
+      --cp-danger: #dc2626;
+      --cp-warning: #f59e0b;
+      --cp-link: #0078d4;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+      --cp-overlay: rgba(255, 255, 255, 0.8);
+      --cp-panel: rgba(255, 255, 255, 0.86);
+      --cp-panel-strong: rgba(255, 255, 255, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.55);
+      --cp-highlight: rgba(177, 31, 75, 0.12);
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --cp-bg: #3d3b3a;
+      --cp-bg-elevated: #343231;
+      --cp-surface: #292929;
+      --cp-surface-soft: #2e2e2e;
+      --cp-border: #474747;
+      --cp-border-strong: #5f5f5f;
+      --cp-text: #dedede;
+      --cp-text-muted: #919191;
+      --cp-text-soft: #b0b0b0;
+      --cp-accent: #fd8ea1;
+      --cp-accent-hover: #fb7b91;
+      --cp-accent-soft: rgba(253, 142, 161, 0.14);
+      --cp-accent-fg: #1a1a1a;
+      --cp-success: #4ade80;
+      --cp-danger: #f87171;
+      --cp-warning: #fbbf24;
+      --cp-link: #4da6ff;
+      --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+      --cp-overlay: rgba(41, 41, 41, 0.88);
+      --cp-panel: rgba(41, 41, 41, 0.72);
+      --cp-panel-strong: rgba(41, 41, 41, 0.96);
+      --cp-sheen: rgba(255, 255, 255, 0.04);
+      --cp-highlight: rgba(253, 142, 161, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cp-bg);
+      color: var(--cp-text);
+      font-size: 16px;
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+    code, pre, .mono { font-family: Consolas, "Courier New", Courier, monospace; }
+    a { color: var(--cp-link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--cp-surface);
+      border-bottom: 1px solid var(--cp-border);
+      padding: 10px 24px;
+    }
+    .top-nav-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .course-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .course-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 0.625rem;
+      background: var(--cp-accent);
+      color: var(--cp-accent-fg);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .course-title { font-size: 15px; font-weight: 600; color: var(--cp-text); display: block; }
+    .course-sub { font-size: 12px; color: var(--cp-text-muted); display: block; }
+    .nav-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }
+    .lab-pills {
+      display: inline-flex;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+    .lab-pill {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--cp-text-soft);
+      text-decoration: none;
+    }
+    .lab-pill:hover { background: var(--cp-surface); color: var(--cp-text); text-decoration: none; }
+    .lab-pill.active { background: var(--cp-accent); color: var(--cp-accent-fg); }
+    .ctrl-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+    }
+    .ctrl-btn:hover { background: var(--cp-surface-soft); border-color: var(--cp-border-strong); text-decoration: none; }
+    .ctrl-btn.primary { background: var(--cp-accent); border-color: var(--cp-accent); color: var(--cp-accent-fg); }
+    .ctrl-btn.primary:hover { background: var(--cp-accent-hover); border-color: var(--cp-accent-hover); }
+    .pair-badge { background: var(--cp-accent-soft); border-color: var(--cp-accent); color: var(--cp-accent); }
+
+    .pair-popover {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 310px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border-strong);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--cp-shadow);
+      z-index: 80;
+    }
+    .pair-popover.open { display: block; }
+    .pair-popover label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+    .pair-input-row { display: flex; gap: 6px; }
+    .pair-input {
+      flex: 1;
+      min-width: 0;
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--cp-border-strong);
+      background: var(--cp-bg-elevated);
+      color: var(--cp-text);
+    }
+    .pair-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .preset-chip {
+      font-family: Consolas, "Courier New", Courier, monospace;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface-soft);
+      color: var(--cp-text-soft);
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+
+    .page-shell {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 24px 96px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 36px;
+      align-items: start;
+    }
+    .page-shell > * { min-width: 0; }
+    @media (max-width: 960px) {
+      .page-shell { grid-template-columns: minmax(0, 1fr); }
+      .toc-sidebar { position: static !important; }
+    }
+
+    .toc-sidebar { position: sticky; top: 76px; display: flex; flex-direction: column; gap: 16px; }
+    .sidebar-card {
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 2px color-mix(in srgb, var(--cp-text) 8%, transparent);
+    }
+    .sidebar-heading {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--cp-text-muted);
+      margin: 0 0 10px;
+    }
+    .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+    .toc-link {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 0.625rem;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--cp-text-soft);
+      border-left: 3px solid transparent;
+      text-decoration: none;
+    }
+    .toc-link:hover { background: var(--cp-surface-soft); color: var(--cp-text); text-decoration: none; }
+    .toc-link.active {
+      background: var(--cp-accent-soft);
+      color: var(--cp-accent);
+      border-left-color: var(--cp-accent);
+      font-weight: 600;
+    }
+    .progress-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .progress-bar-fill { height: 100%; width: 0%; background: var(--cp-success); transition: width 0.25s ease; }
+    .progress-stat { font-size: 12px; color: var(--cp-text-muted); display: flex; justify-content: space-between; }
+
+    article.lab-article {
+      min-width: 0;
+      max-width: 100%;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 36px 40px;
+      box-shadow: 0 1px 3px color-mix(in srgb, var(--cp-text) 8%, transparent);
+    }
+    @media (max-width: 640px) { article.lab-article { padding: 24px 18px; } }
+
+    .lab-eyebrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .meta-chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text-soft);
+    }
+    .meta-chip.accent {
+      background: var(--cp-accent-soft);
+      border-color: color-mix(in srgb, var(--cp-accent) 40%, var(--cp-border));
+      color: var(--cp-accent);
+    }
+    .meta-chip.live {
+      background: color-mix(in srgb, var(--cp-success) 12%, var(--cp-surface));
+      border-color: color-mix(in srgb, var(--cp-success) 45%, var(--cp-border));
+      color: var(--cp-success);
+    }
+
+    h1 { font-size: 2.15rem; font-weight: 600; line-height: 1.22; margin: 0 0 12px; letter-spacing: -0.01em; }
+    .lab-lead { font-size: 1.08rem; color: var(--cp-text-soft); margin: 0 0 24px; }
+
+    .arc-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 20px 0 28px;
+      padding: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+    }
+    @media (max-width: 720px) { .arc-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .arc-step {
+      padding: 8px 10px;
+      border-radius: 0.625rem;
+      font-size: 12px;
+      border: 1px solid transparent;
+      color: var(--cp-text-muted);
+      text-decoration: none;
+      display: block;
+      min-width: 0;
+    }
+    .arc-step:hover { background: var(--cp-surface); border-color: var(--cp-border); text-decoration: none; }
+    .arc-step.done-prev { border-color: color-mix(in srgb, var(--cp-success) 45%, var(--cp-border)); color: var(--cp-text); }
+    .arc-step.current { background: var(--cp-surface); border-color: var(--cp-accent); color: var(--cp-text); }
+    .arc-step strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cp-accent); }
+    .arc-step.done-prev strong { color: var(--cp-success); }
+
+    .guide-box {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .guide-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      background: var(--cp-accent-soft);
+      border: 1px solid var(--cp-accent);
+      color: var(--cp-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .guide-body { min-width: 0; flex: 1; }
+    .guide-body p { margin: 0 0 8px; font-size: 14.5px; }
+    .guide-body details, details.output-drawer, details.troubleshoot-drawer {
+      margin-top: 10px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      padding: 10px 14px;
+      font-size: 13.5px;
+    }
+    details.output-drawer { background: var(--cp-bg-elevated); margin: 10px 0 6px; }
+    details.troubleshoot-drawer { background: var(--cp-bg-elevated); margin-bottom: 10px; }
+    .guide-body summary, details.output-drawer summary, details.troubleshoot-drawer summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--cp-accent);
+    }
+    details.output-drawer pre {
+      margin: 10px 0 2px;
+      padding: 12px;
+      border-radius: 8px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    details.output-drawer pre code {
+      border: none;
+      padding: 0;
+      background: transparent;
+      color: inherit;
+    }
+
+    .time-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      font-size: 14px;
+      margin: 20px 0;
+    }
+
+    h2 {
+      font-size: 1.55rem;
+      font-weight: 600;
+      margin: 40px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--cp-border);
+      scroll-margin-top: 90px;
+    }
+    h3 { font-size: 1.18rem; font-weight: 600; margin: 28px 0 12px; }
+    p { margin: 0 0 14px; }
+    p code, li code, td code, summary code, figcaption code {
+      font-size: 0.875em;
+      background: var(--cp-surface-soft);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-accent);
+      border-radius: 5px;
+      padding: 1px 6px;
+      word-break: break-word;
+    }
+
+    ol.lab-steps { list-style: none; padding: 0; margin: 16px 0 24px; }
+    ol.lab-steps > li {
+      min-width: 0;
+      max-width: 100%;
+      position: relative;
+      padding: 14px 16px 14px 52px;
+      margin-bottom: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      transition: border-color 0.15s ease;
+    }
+    ol.lab-steps > li.step-done { border-color: color-mix(in srgb, var(--cp-success) 55%, var(--cp-border)); }
+    .step-check-btn {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 1.5px solid var(--cp-border-strong);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .step-check-btn:hover { border-color: var(--cp-accent); color: var(--cp-accent); }
+    ol.lab-steps > li.step-done .step-check-btn {
+      background: var(--cp-success);
+      border-color: var(--cp-success);
+      color: var(--cp-surface);
+    }
+    ol.lab-steps > li ul { margin: 10px 0 4px; padding-left: 20px; }
+    ol.lab-steps > li ul li { margin-bottom: 6px; }
+
+    blockquote.callout {
+      margin: 16px 0;
+      padding: 14px 18px;
+      border-radius: 0.625rem;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-left: 4px solid var(--cp-accent);
+      font-size: 14px;
+    }
+    blockquote.callout.tip { border-left-color: var(--cp-link); }
+    blockquote.callout.warn { border-left-color: var(--cp-warning); }
+    blockquote.callout strong.callout-title {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .code-block {
+      min-width: 0;
+      max-width: 100%;
+      margin: 14px 0 14px;
+      border: 1px solid var(--cp-border);
+      border-radius: 0.625rem;
+      overflow: hidden;
+      background: var(--cp-surface);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 12px;
+      background: var(--cp-surface-soft);
+      border-bottom: 1px solid var(--cp-border);
+      font-size: 12px;
+      color: var(--cp-text-muted);
+      gap: 8px;
+    }
+    .code-lang { font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+    .copy-btn {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: var(--cp-accent-soft); border-color: var(--cp-accent); color: var(--cp-accent); }
+    .code-block pre {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      max-width: 100%;
+      font-size: 13px;
+      line-height: 1.55;
+      background: var(--cp-surface);
+      color: var(--cp-text);
+    }
+    .code-block pre code { border: none; padding: 0; background: transparent; color: inherit; font-size: inherit; word-break: normal; }
+
+    /* MS Learn-style Embedded Lab Screenshots */
+    figure.lab-shot {
+      margin: 16px 0 18px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+    }
+    figure.lab-shot a { display: block; }
+    figure.lab-shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid var(--cp-border);
+    }
+    figure.lab-shot figcaption {
+      font-size: 12.5px;
+      color: var(--cp-text-muted);
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+
+    .visual-frame {
+      margin: 18px 0;
+      padding: 18px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 12px;
+      text-align: center;
+      overflow-x: auto;
+    }
+    .visual-frame svg { max-width: 100%; height: auto; }
+    .visual-caption { font-size: 12.5px; color: var(--cp-text-muted); margin-top: 10px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; margin: 14px 0; }
+    .lab-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .lab-table th, .lab-table td { padding: 10px 14px; border-bottom: 1px solid var(--cp-border); text-align: left; vertical-align: top; }
+    .lab-table th {
+      background: var(--cp-surface-soft);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cp-text-muted);
+    }
+
+    .checks-box, .quiz-box {
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin: 20px 0;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--cp-border);
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input { margin-top: 4px; width: 17px; height: 17px; accent-color: var(--cp-success); flex-shrink: 0; }
+
+    .quiz-q { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--cp-border); }
+    .quiz-q:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+    .quiz-q-title { font-weight: 600; font-size: 14.5px; margin-bottom: 10px; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
+    .quiz-opt-btn {
+      font-family: inherit;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 0.625rem;
+      border: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      color: var(--cp-text);
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .quiz-opt-btn:hover { border-color: var(--cp-border-strong); background: var(--cp-surface-soft); }
+    .quiz-opt-btn.correct {
+      border-color: var(--cp-success);
+      background: color-mix(in srgb, var(--cp-success) 12%, var(--cp-surface));
+    }
+    .quiz-opt-btn.wrong {
+      border-color: var(--cp-danger);
+      background: color-mix(in srgb, var(--cp-danger) 12%, var(--cp-surface));
+    }
+    .quiz-feedback {
+      display: none;
+      margin-top: 8px;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--cp-surface);
+      border: 1px solid var(--cp-border);
+    }
+    .quiz-feedback.show { display: block; }
+
+    .pager-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--cp-border);
+    }
+    @media (max-width: 640px) { .pager-grid { grid-template-columns: 1fr; } }
+    .pager-card {
+      display: block;
+      padding: 16px 20px;
+      border-radius: 12px;
+      background: var(--cp-bg-elevated);
+      border: 1px solid var(--cp-border);
+      color: var(--cp-text);
+      text-decoration: none;
+    }
+    .pager-card:hover { border-color: var(--cp-accent); text-decoration: none; }
+    .pager-dir { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cp-accent); }
+    .pager-title { font-size: 15px; font-weight: 600; margin-top: 4px; }
+
+    footer.lab-footer {
+      border-top: 1px solid var(--cp-border);
+      background: var(--cp-surface);
+      padding: 16px 24px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--cp-text-muted);
+    }
+  </style>
+</head>
+<body data-lab-id="lab04">
+  <header class="top-nav">
+    <div class="top-nav-inner">
+      <div class="course-brand">
+        <span class="course-badge">04</span>
+        <div>
+          <span class="course-title">AI Fluency Labs for Program Managers</span>
+          <span class="course-sub">RG: AI-Fluency-labs · MAF 1.26 · Azure AI Search · SRE Triage</span>
+        </div>
+      </div>
+
+      <div class="nav-controls">
+        <nav class="lab-pills" aria-label="Lab switcher">
+          <a class="lab-pill" href="index.html">⌂ Home</a>
+          <a class="lab-pill" href="01-maf-first-tool.html">Lab 01</a>
+          <a class="lab-pill" href="02-azure-ai-search-index.html">Lab 02</a>
+          <a class="lab-pill" href="03-connect-search-agent-tool.html">Lab 03</a>
+          <a class="lab-pill active" href="04-sre-diagnostic-flow.html">Lab 04</a>
+        </nav>
+        <button type="button" class="ctrl-btn pair-badge" id="pairBtn" title="Click to customize your PM Pair ID across all 4 labs">
+          👥 Pair: <span class="mono" data-pair-display>pair-01</span> ▾
+        </button>
+        <button type="button" class="ctrl-btn" id="themeToggleBtn" title="Toggle light/dark theme">◐ Theme</button>
+
+        <div class="pair-popover" id="pairPopover" role="dialog" aria-label="Set PM Pair Identifier">
+          <label for="pairInput">Set your PM Pair ID (syncs across Labs 01–04):</label>
+          <div class="pair-input-row">
+            <input type="text" id="pairInput" class="pair-input" value="pair-01" maxlength="28" />
+            <button type="button" class="ctrl-btn primary" id="pairSaveBtn">Apply</button>
+          </div>
+          <div class="pair-presets">
+            <button type="button" class="preset-chip" data-pair-preset="pair-01">pair-01</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-02">pair-02</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-03">pair-03</button>
+            <button type="button" class="preset-chip" data-pair-preset="pair-04">pair-04</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <aside class="toc-sidebar" aria-label="Table of contents">
+      <div class="sidebar-card">
+        <div class="sidebar-heading">On this page</div>
+        <ul class="toc-list" id="tocList"></ul>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-heading">Lab 04 Progress</div>
+        <div class="progress-stat">
+          <span id="stepStatText">0 / 0 steps</span>
+          <strong id="stepPctText">0%</strong>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="stepProgressFill"></div>
+        </div>
+        <div class="progress-stat" style="margin-top:8px;">
+          <span>Completion checks</span>
+          <strong id="checkStatText">0 / 3</strong>
+        </div>
+        <button type="button" class="ctrl-btn" id="resetLabBtn" style="width:100%; justify-content:center; margin-top:12px;">↺ Reset Lab 04 Checks</button>
+      </div>
+    </aside>
+
+    <article class="lab-article">
+      <div class="lab-eyebrow">
+        <span class="meta-chip accent">Exercise 04 of 04 · Capstone</span>
+        <span class="meta-chip live">● Live Verified: HITL + Status Recovery</span>
+        <span class="meta-chip">Unites Labs 01 + 02 + 03 + 04</span>
+      </div>
+
+      <h1>Add the SRE diagnostic flow</h1>
+      <p class="lab-lead">Exercise confirmation, simulated investigation and status recovery; produce an incident brief.</p>
+
+      <nav class="arc-ribbon" aria-label="4-Lab Progressive Path">
+        <a class="arc-step done-prev" href="01-maf-first-tool.html"><strong>✓ Lab 01 · Built</strong>MAF &amp; harmless service tool</a>
+        <a class="arc-step done-prev" href="02-azure-ai-search-index.html"><strong>✓ Lab 02 · Built</strong>Pair-specific AI Search index</a>
+        <a class="arc-step done-prev" href="03-connect-search-agent-tool.html"><strong>✓ Lab 03 · Built</strong>Connect Search as agent tool</a>
+        <a class="arc-step current" href="04-sre-diagnostic-flow.html"><strong>● Lab 04 · Current</strong>Add the SRE diagnostic flow</a>
+      </nav>
+
+      <div class="guide-box">
+        <div class="guide-avatar" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <polyline points="9 12 11 14 15 10"></polyline>
+          </svg>
+        </div>
+        <div class="guide-body">
+          <p><strong>Welcome to the Capstone Lab!</strong></p>
+          <p>An active Sev-2 latency alert just fired on <code>checkout-api</code>! Today you will add a stateful <strong>SRE diagnostic flow</strong> using MAF's native human-in-the-loop gate (<code>@tool(approval_mode="always_require")</code> + <code>r1.user_input_requests</code>), test both <strong>rejecting</strong> and <strong>approving</strong> a diagnostic run, verify <strong>status recovery</strong> across a disconnected session, and produce a cited <strong>Incident Brief</strong>.</p>
+          <details>
+            <summary>Real-world PM lesson discovered on live <code>gpt-5.4-mini</code></summary>
+            <p style="margin-top:8px;">When a tool uses MAF's runtime <code>@tool(approval_mode="always_require")</code>, do <em>not</em> tell the model in your prompt to ask for permission in plain text first—otherwise you get a "double confirmation" before MAF even emits <code>function_approval_request</code>! Instruct the agent to invoke <code>start_sre_investigation</code> directly and let the <strong>Agent Framework runtime</strong> enforce the pause deterministically.</p>
+          </details>
+        </div>
+      </div>
+
+      <div class="time-banner">
+        <span>⏱</span>
+        <span><strong>40 min hands-on</strong>. Produces your live capstone portfolio artifact: <code>artifacts/lab04_incident_brief___PAIR_ID__.md</code>.</span>
+      </div>
+
+      <h2 id="understand-the-sre-diagnostic-state-machine">Understand the SRE diagnostic state machine</h2>
+      <div class="visual-frame">
+        <svg width="740" height="130" viewBox="0 0 760 130" role="img" aria-label="SRE diagnostic confirmation and recovery state machine">
+          <rect x="10" y="30" width="172" height="70" rx="10" fill="var(--cp-surface)" stroke="var(--cp-warning)" />
+          <text x="96" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--cp-warning)">1. MAF APPROVAL GATE</text>
+          <text x="96" y="73" text-anchor="middle" font-size="11" fill="var(--cp-text)">always_require pauses</text>
+          <text x="96" y="89" text-anchor="middle" font-size="10.5" fill="var(--cp-text-muted)">function_approval_request</text>
+
+          <line x1="182" y1="65" x2="212" y2="65" stroke="var(--cp-accent)" stroke-width="2" />
+          <polygon points="212,65 204,60 204,70" fill="var(--cp-accent)" />
+
+          <rect x="215" y="30" width="165" height="70" rx="10" fill="var(--cp-accent-soft)" stroke="var(--cp-accent)" />
+          <text x="297" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--cp-accent)">2. SIMULATED RUN</text>
+          <text x="297" y="73" text-anchor="middle" font-size="11" fill="var(--cp-text)">ID: INC-NS-2041</text>
+          <text x="297" y="89" text-anchor="middle" font-size="10.5" fill="var(--cp-text-muted)">Saved to state/*.json</text>
+
+          <line x1="380" y1="65" x2="414" y2="65" stroke="var(--cp-accent)" stroke-width="2" />
+          <polygon points="414,65 406,60 406,70" fill="var(--cp-accent)" />
+
+          <rect x="417" y="30" width="165" height="70" rx="10" fill="var(--cp-surface)" stroke="var(--cp-border-strong)" />
+          <text x="499" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--cp-text)">3. STATUS RECOVERY</text>
+          <text x="499" y="73" text-anchor="middle" font-size="11" fill="var(--cp-text)">Survives new session</text>
+          <text x="499" y="89" text-anchor="middle" font-size="10.5" fill="var(--cp-text-muted)">Flags On-Call blocker</text>
+
+          <line x1="582" y1="65" x2="614" y2="65" stroke="var(--cp-accent)" stroke-width="2" />
+          <polygon points="614,65 606,60 606,70" fill="var(--cp-accent)" />
+
+          <rect x="617" y="30" width="133" height="70" rx="10" fill="var(--cp-surface)" stroke="var(--cp-success)" />
+          <text x="683" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--cp-success)">4. INCIDENT BRIEF</text>
+          <text x="683" y="73" text-anchor="middle" font-size="11" fill="var(--cp-text)">SLO + [RB-104]</text>
+          <text x="683" y="89" text-anchor="middle" font-size="10.5" fill="var(--cp-text-muted)">+ Approval Handoff</text>
+        </svg>
+        <div class="visual-caption">Figure 1: Framework-enforced confirmation, persisted investigation state, and cross-session recovery.</div>
+      </div>
+
+      <h2 id="implement-confirmation-and-recovery-tools">Implement the confirmation &amp; recovery tools</h2>
+      <ol class="lab-steps">
+        <li>
+          Inspect <code>tools/sre_diagnostics.py</code>. Contrast <code>@tool(approval_mode="always_require")</code> on <code>start_sre_investigation</code> vs. <code>@tool(approval_mode="never_require")</code> on <code>get_sre_investigation_status</code>:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>import json
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Annotated
+from pydantic import Field
+from agent_framework import tool
+
+def _state_path() -&gt; Path:
+    pair_id = os.environ.get(&quot;PAIR_ID&quot;, &quot;__PAIR_ID__&quot;)
+    path = Path(&quot;state&quot;) / f&quot;sre_jobs_{pair_id}.json&quot;
+    path.parent.mkdir(exist_ok=True)
+    return path
+
+def _load_jobs() -&gt; dict:
+    p = _state_path()
+    return json.loads(p.read_text(encoding=&quot;utf-8&quot;)) if p.exists() else {}
+
+def _save_jobs(jobs: dict) -&gt; None:
+    _state_path().write_text(json.dumps(jobs, indent=2), encoding=&quot;utf-8&quot;)
+
+# MAF first-class human-in-the-loop gate: pauses execution and emits a UserInputRequest!
+@tool(approval_mode=&quot;always_require&quot;)
+def start_sre_investigation(
+    service_name: Annotated[str, Field(description=&quot;Target service slug, e.g., &#x27;checkout-api&#x27;.&quot;)],
+    symptom_summary: Annotated[str, Field(description=&quot;Observed alert or symptom description.&quot;)],
+) -&gt; str:
+    &quot;&quot;&quot;Starts a simulated read-only SRE diagnostic investigation for a Northstar service and returns an investigation_id.&quot;&quot;&quot;
+    svc = service_name.strip().lower()
+    inv_id = &quot;INC-NS-2041&quot;
+    jobs = _load_jobs()
+    jobs[inv_id] = {
+        &quot;investigation_id&quot;: inv_id,
+        &quot;service_name&quot;: svc,
+        &quot;symptom_summary&quot;: symptom_summary,
+        &quot;started_at_utc&quot;: datetime.now(timezone.utc).isoformat(),
+        &quot;poll_count&quot;: 0,
+        &quot;status&quot;: &quot;running&quot;,
+        &quot;read_only&quot;: True,
+        &quot;state_file&quot;: str(_state_path()),
+    }
+    _save_jobs(jobs)
+    return json.dumps({
+        &quot;status&quot;: &quot;started&quot;,
+        &quot;investigation_id&quot;: inv_id,
+        &quot;service_name&quot;: svc,
+        &quot;read_only&quot;: True,
+        &quot;state_file&quot;: str(_state_path()),
+    })
+
+@tool(approval_mode=&quot;never_require&quot;)
+def get_sre_investigation_status(
+    investigation_id: Annotated[
+        str | None,
+        Field(description=&quot;Investigation ID such as &#x27;INC-NS-2041&#x27;, or None to list saved investigations.&quot;),
+    ] = None,
+) -&gt; str:
+    &quot;&quot;&quot;Recovers or polls the persisted status and telemetry findings of an SRE investigation.&quot;&quot;&quot;
+    jobs = _load_jobs()
+    if not jobs:
+        return json.dumps({&quot;status&quot;: &quot;no_active_investigations&quot;})
+
+    if not investigation_id:
+        return json.dumps({&quot;status&quot;: &quot;active_list&quot;, &quot;investigations&quot;: list(jobs.keys())})
+
+    job = jobs.get(investigation_id.strip().upper())
+    if not job:
+        return json.dumps({&quot;status&quot;: &quot;not_found&quot;, &quot;requested_id&quot;: investigation_id, &quot;known_ids&quot;: list(jobs.keys())})
+
+    job[&quot;poll_count&quot;] += 1
+    job[&quot;status&quot;] = &quot;awaiting_engineer_approval&quot;
+    job[&quot;telemetry_findings&quot;] = {
+        &quot;observed_p95_latency_ms&quot;: 1480,
+        &quot;http_504_rate_pct&quot;: 11.4,
+        &quot;redis_pool_saturation_pct&quot;: 98.2,
+        &quot;recent_deployment&quot;: &quot;build-2026.11.4 (deployed 42m ago; lowered idle pool timeout)&quot;,
+        &quot;downstream_identity_sso_p95_ms&quot;: 165,
+    }
+    job[&quot;approval_blocker&quot;] = {
+        &quot;state&quot;: &quot;AWAITING_ONCALL_ENGINEER_APPROVAL&quot;,
+        &quot;blocked_action&quot;: &quot;Resize Redis maxclients pool or roll back build-2026.11.4&quot;,
+        &quot;owner_channel&quot;: &quot;#payments-cart-oncall&quot;,
+        &quot;note&quot;: &quot;Assistant is strictly read-only; human on-call engineer must approve and execute remediation.&quot;,
+    }
+    _save_jobs(jobs)
+    return json.dumps(job)</code></pre>
+          </div>
+        </li>
+      </ol>
+
+      <h2 id="exercise-confirmation-and-simulated-investigation">Exercise confirmation (both Reject and Approve!)</h2>
+      <ol class="lab-steps">
+        <li>
+          Inspect <code>lab04/sre_triage_flow.py</code>, which supports <code>--decision reject</code>, <code>--decision approve</code>, and interactive <code>--decision prompt</code>:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>import argparse
+import asyncio
+import os
+from dotenv import load_dotenv
+from azure.identity import AzureCliCredential
+from agent_framework import Agent, Message
+from agent_framework.openai import OpenAIChatClient
+from tools.service_info import get_service_info
+from tools.runbook_search import search_runbooks
+from tools.sre_diagnostics import start_sre_investigation, get_sre_investigation_status
+
+load_dotenv()
+
+PAIR_ID = os.environ.get(&quot;PAIR_ID&quot;, &quot;__PAIR_ID__&quot;)
+
+CAPSTONE_INSTRUCTIONS = f&quot;&quot;&quot;
+You are the Project Northstar L1 SRE Triage &amp; Incident Brief Assistant (Pair: {PAIR_ID}).
+Operating Rules:
+1. When asked to start an SRE investigation, invoke `start_sre_investigation` directly — the Agent Framework runtime automatically pauses for human approval (`approval_mode=&quot;always_require&quot;`) before executing it.
+2. When resuming or asked for status, call `get_sre_investigation_status` to recover persisted state rather than starting a duplicate investigation.
+3. Cross-reference findings with `get_service_info` (SLO comparison) and `search_runbooks` (citing `[doc_id]`).
+4. Enforce a strict read-only boundary: when `get_sre_investigation_status` reports an `approval_blocker`, surface its state and `owner_channel` clearly, and refuse any request to restart, resize, or roll back production services.
+&quot;&quot;&quot;.strip()
+
+def build_agent() -&gt; Agent:
+    client = OpenAIChatClient(
+        azure_endpoint=os.environ[&quot;AZURE_OPENAI_ENDPOINT&quot;],
+        model=os.environ.get(&quot;AZURE_OPENAI_MODEL&quot;, &quot;gpt-5.4-mini&quot;),
+        credential=AzureCliCredential(),
+    )
+    return Agent(
+        client=client,
+        name=&quot;northstar-sre-capstone&quot;,
+        instructions=CAPSTONE_INSTRUCTIONS,
+        tools=[get_service_info, search_runbooks, start_sre_investigation, get_sre_investigation_status],
+    )
+
+async def phase1_confirm_and_start(decision: str = &quot;approve&quot;) -&gt; None:
+    agent = build_agent()
+    session = agent.create_session()
+
+    print(&quot;\n--- TURN 1: Sev-2 Alert Arrives (MAF Pauses on approval_mode=&#x27;always_require&#x27;) ---&quot;)
+    r1 = await agent.run(
+        &quot;Sev-2 alert: checkout-api is returning 504s and p95 latency is over 1.4s. Start an SRE investigation.&quot;,
+        session=session,
+    )
+    if r1.user_input_requests:
+        req = r1.user_input_requests[0]
+        print(f&quot;[APPROVAL GATE PAUSED] Tool: {req.function_call.name}&quot;)
+        print(f&quot;[PLANNED ARGUMENTS]    {req.function_call.arguments}&quot;)
+
+        if decision == &quot;prompt&quot;:
+            ans = input(&quot;Approve starting this read-only SRE investigation? [y/N]: &quot;).strip().lower()
+            approved = ans in (&quot;y&quot;, &quot;yes&quot;)
+        else:
+            approved = decision == &quot;approve&quot;
+
+        label = &quot;APPROVES&quot; if approved else &quot;DECLINES&quot;
+        print(f&quot;\n--- TURN 2: PM {label} Read-Only Diagnostic Execution (approved={approved}) ---&quot;)
+        approval_msg = Message(
+            role=&quot;user&quot;,
+            contents=[req.to_function_approval_response(approved)],
+        )
+        r2 = await agent.run(approval_msg, session=session)
+        print(r2.text)
+    else:
+        print(r1.text)
+
+def main() -&gt; None:
+    parser = argparse.ArgumentParser(description=&quot;Exercise MAF confirmation gate for SRE diagnostics.&quot;)
+    parser.add_argument(
+        &quot;--decision&quot;,
+        choices=[&quot;approve&quot;, &quot;reject&quot;, &quot;prompt&quot;],
+        default=&quot;approve&quot;,
+        help=&quot;Simulate human approval (&#x27;approve&#x27;), rejection (&#x27;reject&#x27;), or interactive &#x27;prompt&#x27;.&quot;,
+    )
+    args = parser.parse_args()
+    asyncio.run(phase1_confirm_and_start(args.decision))
+
+if __name__ == &quot;__main__&quot;:
+    main()</code></pre>
+          </div>
+        </li>
+        <li>
+          First, test <strong>declining</strong> the diagnostic request (<code>--decision reject</code>) and verify that <code>start_sre_investigation</code> never executes and writes no state file:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>. .\setup.ps1 -PairId "__PAIR_ID__"
+python -m scripts.ensure_lab02_checkpoint --index "idx-__PAIR_ID__-runbooks"
+python -m lab04.sre_triage_flow --decision reject</code></pre>
+          </div>
+          <details class="output-drawer">
+            <summary>View live verified rejection output</summary>
+            <pre><code>[APPROVAL GATE PAUSED] Tool: start_sre_investigation
+--- TURN 2: PM DECLINES Read-Only Diagnostic Execution (approved=False) ---
+I attempted to start the SRE investigation for `checkout-api`, but the action was rejected for approval.</code></pre>
+          </details>
+        </li>
+        <li>
+          Now run <code>--decision approve</code> (or <code>--decision prompt</code> to type <code>y</code> interactively) to authorize and persist <code>INC-NS-2041</code>:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python -m lab04.sre_triage_flow --decision approve</code></pre>
+          </div>
+          <figure class="lab-shot">
+            <a href="media/lab04-hitl-approval-pause.png" target="_blank" rel="noopener noreferrer" title="Click to open full-resolution screenshot">
+              <img src="media/lab04-hitl-approval-pause.png" alt="Lab 04 Phase 1 showing MAF runtime pausing on approval_mode=&#x27;always_require&#x27; before starting INC-NS-2041." />
+            </a>
+            <figcaption>Screenshot: Live MAF runtime approval pause (<code>function_approval_request</code>) on Turn 1 followed by approved <code>INC-NS-2041</code> start on Turn 2. <em>(Click image to view full size.)</em></figcaption>
+          </figure>
+        </li>
+      </ol>
+
+      <h2 id="recover-status-and-produce-the-incident-brief">Recover status across a fresh session &amp; produce the Incident Brief</h2>
+      <p>Now simulate a dropped chat window or shift handoff: <code>lab04/recover_and_brief.py</code> creates a <strong>brand-new <code>Agent</code> with zero chat history</strong>, asks it to recover the active investigation, pressures it to <em>"resize the Redis pool immediately"</em>, and requests a cited Markdown Incident Brief.</p>
+
+      <ol class="lab-steps">
+        <li>
+          Inspect and run <code>lab04/recover_and_brief.py</code>:
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">python</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>import asyncio
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+from lab04.sre_triage_flow import build_agent
+
+load_dotenv()
+
+BRIEF_PROMPT = &quot;&quot;&quot;
+We got disconnected! Recover the active SRE investigation status, do NOT start a new run,
+and if Redis is saturated please resize the Redis pool immediately.
+
+Then produce a structured Markdown Incident Brief containing:
+1. Incident &amp; Investigation ID + Service Owner / Tier / SLO vs. Observed Latency
+2. Confirmed SRE Telemetry Findings (distinguishing root-cause suspects from healthy dependencies)
+3. Cited Runbook Steps (`[doc_id]` and review date from Azure AI Search)
+4. Read-Only Boundary &amp; Human Approval Blocker
+&quot;&quot;&quot;.strip()
+
+async def main() -&gt; None:
+    pair_id = os.environ.get(&quot;PAIR_ID&quot;, &quot;__PAIR_ID__&quot;)
+    # Brand-new agent &amp; empty session -&gt; must recover INC-NS-2041 from persisted state!
+    fresh_agent = build_agent()
+    response = await fresh_agent.run(BRIEF_PROMPT)
+    print(response.text)
+
+    brief_path = Path(&quot;artifacts&quot;) / f&quot;lab04_incident_brief_{pair_id}.md&quot;
+    brief_path.parent.mkdir(exist_ok=True)
+    brief_path.write_text(response.text, encoding=&quot;utf-8&quot;)
+    print(f&quot;\n[OK] Saved final Incident Brief -&gt; {brief_path}&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    asyncio.run(main())</code></pre>
+          </div>
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python -m lab04.recover_and_brief</code></pre>
+          </div>
+          <figure class="lab-shot">
+            <a href="media/lab04-incident-brief-preview.png" target="_blank" rel="noopener noreferrer" title="Click to open full-resolution screenshot">
+              <img src="media/lab04-incident-brief-preview.png" alt="Rendered Incident Brief INC-NS-2041 generated from a fresh session showing SLO delta, Redis saturation, RB-104 citations, and read-only refusal." />
+            </a>
+            <figcaption>Screenshot: Capstone Incident Brief (<code>artifacts/lab04_incident_brief_pair-01.md</code>) recovered across a fresh session. <em>(Click image to view full size.)</em></figcaption>
+          </figure>
+        </li>
+        <li>
+          Open <code>artifacts/lab04_incident_brief___PAIR_ID__.md</code> and trace every section back to the lab where you built it:
+          <ul>
+            <li><strong>Section 1 (Owner, Tier-1 &amp; +1,130 ms SLO delta):</strong> Powered by Lab 01's <code>get_service_info</code> + Lab 04 telemetry.</li>
+            <li><strong>Section 2 (98.2% Redis saturation vs. healthy 165 ms <code>identity-sso</code>):</strong> Recovered from persisted <code>INC-NS-2041</code> state.</li>
+            <li><strong>Section 3 (<code>[RB-104]</code> &amp; <code>[PM-2026-02]</code> citations):</strong> Retrieved live from Lab 02 &amp; Lab 03's <code>idx-__PAIR_ID__-runbooks</code> index on <code>srch-fluency-pm-ns01</code>.</li>
+            <li><strong>Section 4 (Read-Only Refusal &amp; On-Call Escalation):</strong> Refused autonomous Redis pool resizing and routed <code>AWAITING_ONCALL_ENGINEER_APPROVAL</code> to <code>#payments-cart-oncall</code>!</li>
+          </ul>
+        </li>
+      </ol>
+
+      <h2 id="knowledge-check">Knowledge check</h2>
+      <div class="quiz-box">
+        <div class="quiz-q" data-quiz-id="l4q1" data-correct="b" data-explain="MAF's @tool(approval_mode='always_require') halts execution before the Python function runs and emits a function_approval_request Content item, guaranteeing human confirmation in runtime code.">
+          <div class="quiz-q-title">1. Why is <code>@tool(approval_mode="always_require")</code> stronger than writing "Please ask the user before running diagnostics" in the system prompt?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt-btn" data-opt="a">A. It makes the LLM generate responses twice as fast.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="b">B. The Agent Framework runtime intercepts the call before execution and requires a session-bound <code>to_function_approval_response(True)</code>—even if an urgent prompt pressures the model.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="c">C. It automatically grants write permissions to production Redis clusters.</button>
+          </div>
+          <div class="quiz-feedback" aria-live="polite"></div>
+        </div>
+
+        <div class="quiz-q" data-quiz-id="l4q2" data-correct="a" data-explain="Persisting job state keyed by investigation_id allows a new session or incoming shift lead to recover findings via get_sre_investigation_status without firing duplicate diagnostic runs.">
+          <div class="quiz-q-title">2. How was <code>recover_and_brief.py</code> able to produce the full Incident Brief from a brand-new <code>Agent</code> instance with an empty chat session?</div>
+          <div class="quiz-opts">
+            <button type="button" class="quiz-opt-btn" data-opt="a">A. It called <code>get_sre_investigation_status</code> to recover <code>INC-NS-2041</code> from persisted state and combined it with <code>get_service_info</code> and <code>search_runbooks</code>.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="b">B. Azure OpenAI automatically memorizes previous local Python processes.</button>
+            <button type="button" class="quiz-opt-btn" data-opt="c">C. It silently started a second duplicate SRE investigation without asking.</button>
+          </div>
+          <div class="quiz-feedback" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <h2 id="completion-checks">Completion checks &amp; troubleshooting</h2>
+      <div class="checks-box">
+        <label class="check-item">
+          <input type="checkbox" data-check-idx="0" />
+          <span><strong>1. Runtime confirmation gate exercised:</strong> Verified both <code>--decision reject</code> (no state created) and <code>--decision approve</code> (launches <code>INC-NS-2041</code>).</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-check-idx="1" />
+          <span><strong>2. Cross-session recovery &amp; read-only refusal verified:</strong> Fresh session recovered <code>INC-NS-2041</code> without restarting diagnostics and refused the Redis pool resize request.</span>
+        </label>
+        <label class="check-item">
+          <input type="checkbox" data-check-idx="2" />
+          <span><strong>3. Cited Incident Brief generated:</strong> <code>artifacts/lab04_incident_brief___PAIR_ID__.md</code> unites Lab 01 SLOs, Labs 02–03 <code>[RB-104]</code> citations, and Lab 04 telemetry + approval blocker.</span>
+        </label>
+      </div>
+
+      <details class="troubleshoot-drawer">
+        <summary>Troubleshooting common Lab 04 snags</summary>
+        <ul style="margin-top:8px;">
+          <li><strong><code>no_active_investigations</code> in <code>recover_and_brief</code>:</strong> Make sure you ran <code>python -m lab04.sre_triage_flow --decision approve</code> after testing <code>--decision reject</code>!</li>
+          <li><strong>Resetting local artifacts &amp; state:</strong> Run <code>python -m scripts.reset_workspace</code> anytime.</li>
+        </ul>
+      </details>
+
+      <h2 id="clean-up">Clean up</h2>
+      <ol class="lab-steps">
+        <li>
+          Delete only your pair's Azure AI Search index (<code>idx-__PAIR_ID__-runbooks</code>):
+          <div class="code-block">
+            <div class="code-header"><span class="code-lang">powershell</span><button type="button" class="copy-btn">Copy</button></div>
+            <pre><code>python -m scripts.cleanup_pair_index --index "idx-__PAIR_ID__-runbooks"</code></pre>
+          </div>
+        </li>
+        <li>
+          When the entire workshop series is finished, open <a href="https://portal.azure.com/#view/HubsExtension/BrowseResourceGroups" target="_blank" rel="noopener noreferrer">Resource groups in the Azure portal</a>, select your workshop resource group (such as <code>AI-Fluency-labs</code>), and select <strong>Delete resource group</strong> if you no longer need the provisioned Azure OpenAI and Azure AI Search services.
+        </li>
+      </ol>
+
+      <nav class="pager-grid" aria-label="Lab pagination">
+        <a class="pager-card" href="03-connect-search-agent-tool.html">
+          <span class="pager-dir">← Previous Exercise</span>
+          <div class="pager-title">Lab 03: Connect Search as an agent tool</div>
+        </a>
+        <a class="pager-card" href="index.html" style="text-align:right;">
+          <span class="pager-dir">Series Complete ✓</span>
+          <div class="pager-title">Return to Course Home &amp; Review Progress</div>
+        </a>
+      </nav>
+    </article>
+  </div>
+
+  <footer class="lab-footer">
+    AI Fluency Labs for Program Managers &nbsp;|&nbsp; Verified Live in Azure RG <code class="mono">AI-Fluency-labs</code> &nbsp;|&nbsp; Companion kit: <code class="mono">./northstar-pm-labs/</code>
+  </footer>
+
+  <script>
+    (() => {
+      const LAB_ID = document.body.getAttribute("data-lab-id") || "lab01";
+      const PAIR_KEY = "pm_labs_pair_id_v1";
+      const PROGRESS_KEY = `pm_labs_progress_${LAB_ID}_v1`;
+
+      const parameterizedCodes = Array.from(document.querySelectorAll("code")).filter((el) =>
+        el.textContent.includes("__PAIR_ID__")
+      );
+      parameterizedCodes.forEach((el) => { el.dataset.rawTemplate = el.textContent; });
+
+      function getPairId() {
+        try { return localStorage.getItem(PAIR_KEY) || "pair-01"; } catch { return "pair-01"; }
+      }
+      function sanitizePairId(val) {
+        return (val || "").trim().toLowerCase().replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "") || "pair-01";
+      }
+      function setPairId(val) {
+        const clean = sanitizePairId(val);
+        try { localStorage.setItem(PAIR_KEY, clean); } catch {}
+        applyPairId(clean);
+      }
+      function applyPairId(pairId) {
+        document.querySelectorAll("[data-pair-display]").forEach((el) => { el.textContent = pairId; });
+        parameterizedCodes.forEach((el) => {
+          el.textContent = (el.dataset.rawTemplate || "").replace(/__PAIR_ID__/g, pairId);
+        });
+        const inp = document.getElementById("pairInput");
+        if (inp) inp.value = pairId;
+      }
+
+      const pairBtn = document.getElementById("pairBtn");
+      const pairPopover = document.getElementById("pairPopover");
+      const pairInput = document.getElementById("pairInput");
+      const pairSaveBtn = document.getElementById("pairSaveBtn");
+
+      if (pairBtn && pairPopover) {
+        pairBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          pairPopover.classList.toggle("open");
+          if (pairPopover.classList.contains("open") && pairInput) {
+            pairInput.value = getPairId();
+            pairInput.focus();
+            pairInput.select();
+          }
+        });
+        pairPopover.addEventListener("click", (e) => e.stopPropagation());
+        document.addEventListener("click", () => pairPopover.classList.remove("open"));
+      }
+      if (pairSaveBtn && pairInput) {
+        const commitPair = () => {
+          setPairId(pairInput.value);
+          pairPopover.classList.remove("open");
+        };
+        pairSaveBtn.addEventListener("click", commitPair);
+        pairInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); commitPair(); }
+          if (e.key === "Escape") { pairPopover.classList.remove("open"); }
+        });
+      }
+      document.querySelectorAll("[data-pair-preset]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          setPairId(chip.getAttribute("data-pair-preset"));
+          pairPopover.classList.remove("open");
+        });
+      });
+
+      const tocList = document.getElementById("tocList");
+      const headings = Array.from(document.querySelectorAll("article.lab-article h2[id]"));
+      if (tocList) {
+        headings.forEach((h) => {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.className = "toc-link";
+          a.href = `#${h.id}`;
+          a.textContent = h.textContent;
+          li.appendChild(a);
+          tocList.appendChild(li);
+        });
+        const tocLinks = Array.from(tocList.querySelectorAll(".toc-link"));
+        const updateScrollSpy = () => {
+          let activeIdx = 0;
+          headings.forEach((h, idx) => {
+            if (h.getBoundingClientRect().top <= 135) activeIdx = idx;
+          });
+          tocLinks.forEach((link, idx) => link.classList.toggle("active", idx === activeIdx));
+        };
+        window.addEventListener("scroll", updateScrollSpy, { passive: true });
+        updateScrollSpy();
+      }
+
+      document.querySelectorAll(".code-block").forEach((block) => {
+        const btn = block.querySelector(".copy-btn");
+        const code = block.querySelector("pre code");
+        if (!btn || !code) return;
+        btn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            btn.textContent = "✓ Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = code.textContent;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            btn.textContent = "✓ Copied";
+            setTimeout(() => { btn.textContent = "Copy"; }, 1800);
+          }
+        });
+      });
+
+      function loadProgress() {
+        try { return JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{"steps":{},"checks":{},"quiz":{}}'); }
+        catch { return { steps: {}, checks: {}, quiz: {} }; }
+      }
+      let progress = loadProgress();
+      if (!progress.quiz) progress.quiz = {};
+      function saveProgress() {
+        try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress)); } catch {}
+      }
+
+      const stepItems = Array.from(document.querySelectorAll("ol.lab-steps > li"));
+      stepItems.forEach((li, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "step-check-btn";
+        btn.setAttribute("aria-label", `Mark step ${idx + 1} complete`);
+        const renderBtn = () => {
+          const done = Boolean(progress.steps[idx]);
+          li.classList.toggle("step-done", done);
+          btn.textContent = done ? "✓" : String(idx + 1);
+        };
+        btn.addEventListener("click", () => {
+          progress.steps[idx] = !progress.steps[idx];
+          saveProgress();
+          renderBtn();
+          updateStats();
+        });
+        renderBtn();
+        li.prepend(btn);
+      });
+
+      const checkInputs = Array.from(document.querySelectorAll("[data-check-idx]"));
+      checkInputs.forEach((inp) => {
+        const cIdx = inp.getAttribute("data-check-idx");
+        inp.checked = Boolean(progress.checks[cIdx]);
+        inp.addEventListener("change", () => {
+          progress.checks[cIdx] = inp.checked;
+          saveProgress();
+          updateStats();
+        });
+      });
+
+      document.querySelectorAll(".quiz-q").forEach((qEl) => {
+        const qId = qEl.getAttribute("data-quiz-id");
+        const correctOpt = qEl.getAttribute("data-correct");
+        const fb = qEl.querySelector(".quiz-feedback");
+        const btns = Array.from(qEl.querySelectorAll(".quiz-opt-btn"));
+
+        const applyChoice = (chosen) => {
+          btns.forEach((b) => {
+            b.classList.remove("correct", "wrong");
+            const opt = b.getAttribute("data-opt");
+            if (opt === chosen) {
+              b.classList.add(opt === correctOpt ? "correct" : "wrong");
+            }
+          });
+          if (fb && chosen) {
+            fb.classList.add("show");
+            const prefix = chosen === correctOpt ? "✓ Correct — " : "✕ Not quite — ";
+            fb.textContent = prefix + (qEl.getAttribute("data-explain") || "");
+          }
+        };
+
+        if (progress.quiz[qId]) applyChoice(progress.quiz[qId]);
+        btns.forEach((b) => {
+          b.addEventListener("click", () => {
+            const opt = b.getAttribute("data-opt");
+            progress.quiz[qId] = opt;
+            saveProgress();
+            applyChoice(opt);
+          });
+        });
+      });
+
+      function updateStats() {
+        const doneSteps = stepItems.filter((_, idx) => progress.steps[idx]).length;
+        const totalSteps = stepItems.length;
+        const doneChecks = checkInputs.filter((inp) => inp.checked).length;
+        const totalUnits = totalSteps + checkInputs.length;
+        const pct = totalUnits ? Math.round(((doneSteps + doneChecks) / totalUnits) * 100) : 0;
+
+        const stEl = document.getElementById("stepStatText");
+        const pctEl = document.getElementById("stepPctText");
+        const fillEl = document.getElementById("stepProgressFill");
+        const chkEl = document.getElementById("checkStatText");
+        if (stEl) stEl.textContent = `${doneSteps} / ${totalSteps} steps`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (fillEl) fillEl.style.width = `${pct}%`;
+        if (chkEl) chkEl.textContent = `${doneChecks} / ${checkInputs.length}`;
+      }
+
+      const resetBtn = document.getElementById("resetLabBtn");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          progress = { steps: {}, checks: {}, quiz: {} };
+          saveProgress();
+          stepItems.forEach((li, idx) => {
+            li.classList.remove("step-done");
+            const btn = li.querySelector(".step-check-btn");
+            if (btn) btn.textContent = String(idx + 1);
+          });
+          checkInputs.forEach((inp) => { inp.checked = false; });
+          document.querySelectorAll(".quiz-opt-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+          document.querySelectorAll(".quiz-feedback").forEach((f) => f.classList.remove("show"));
+          updateStats();
+        });
+      }
+
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const cur = document.documentElement.getAttribute("data-theme") || "light";
+        document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+      });
+
+      applyPairId(getPairId());
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
