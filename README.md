@@ -17,6 +17,9 @@ estimated_reading_time: 8
 
 Welcome to the progressive 4-lab AI Fluency workshop series for Program Managers. Working solo or in pairs across four 60-minute sessions, you build an evidence-backed L1 Incident and Service Triage Assistant (*Project Northstar*) from scratch:
 
+* Live Interactive Lab Portal: <https://rishabhkumarthakur.github.io/PM-AI-Fluency-Labs/>
+* GitHub Repository: <https://github.com/RishabhKumarThakur/PM-AI-Fluency-Labs>
+
 | Lab    | Interactive Guide                                                | Hands-On Focus                                                                            | Companion Code                                        |
 |--------|------------------------------------------------------------------|-------------------------------------------------------------------------------------------|-------------------------------------------------------|
 | Portal | [`index.html`](index.html)                                       | Series overview, PM Pair ID switcher, and 12-point completion tracker                     | `./northstar-pm-labs/`                                |
