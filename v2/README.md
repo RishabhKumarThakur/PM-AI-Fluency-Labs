@@ -1,5 +1,5 @@
 ---
-title: PM AI Fluency Academy V2
+title: AI Fluency 2.0
 description: Four connected missions on agentic delivery, ADLC 2.0, agent advancements, and tokenomics for Program Managers
 author: RishabhKumarThakur
 ms.date: 2026-12-23
@@ -15,7 +15,7 @@ estimated_reading_time: 3
 
 ## Overview
 
-Version 2 is a self-contained learning simulation for Program Managers. Four progressive 60-minute missions take *Project Northstar* from an ambiguous request to an evidence-based investment decision. Version 1 (the hands-on Azure labs in the repository root) is unchanged.
+AI Fluency 2.0 is a self-contained learning simulation for Program Managers. Four progressive 60-minute missions take *Project Northstar* from an ambiguous request to an evidence-based investment decision. Version 1 (the hands-on Azure labs in the repository root) is unchanged.
 
 * Live page: <https://rishabhkumarthakur.github.io/PM-AI-Fluency-Labs/v2/>
 * Version 1 portal: <https://rishabhkumarthakur.github.io/PM-AI-Fluency-Labs/>

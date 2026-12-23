@@ -29,7 +29,7 @@ Welcome to the progressive 4-lab AI Fluency workshop series for Program Managers
 | Lab 04 | [`04-sre-diagnostic-flow.html`](04-sre-diagnostic-flow.html)     | Exercise runtime human approval, recover state across sessions, and write a brief         | `northstar-pm-labs/lab04/`, `tools/sre_diagnostics.py`|
 
 > [!NOTE]
-> **Version 2** is available in [`v2/`](v2/README.md): four connected missions on agentic delivery, ADLC 2.0, agent advancements, and tokenomics. Live page: <https://rishabhkumarthakur.github.io/PM-AI-Fluency-Labs/v2/>. The Version 1 labs below are unchanged.
+> **AI Fluency 2.0** is available in [`v2/`](v2/README.md): four connected missions on agentic delivery, ADLC 2.0, agent advancements, and tokenomics. Live page: <https://rishabhkumarthakur.github.io/PM-AI-Fluency-Labs/v2/>. The Version 1 labs below are unchanged.
 
 > [!TIP]
 > Every lab runs in two modes using the exact same Python commands:
