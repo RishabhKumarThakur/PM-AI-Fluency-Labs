@@ -28,6 +28,9 @@ Welcome to the progressive 4-lab AI Fluency workshop series for Program Managers
 | Lab 03 | [`03-connect-search-agent-tool.html`](03-connect-search-agent-tool.html) | Connect Search as an agent tool and test `[doc_id]` citations, zero-match, and outages    | `northstar-pm-labs/lab03/`, `tools/runbook_search.py` |
 | Lab 04 | [`04-sre-diagnostic-flow.html`](04-sre-diagnostic-flow.html)     | Exercise runtime human approval, recover state across sessions, and write a brief         | `northstar-pm-labs/lab04/`, `tools/sre_diagnostics.py`|
 
+> [!NOTE]
+> **Version 2** is available in [`v2/`](v2/README.md): four connected missions on agentic delivery, ADLC 2.0, agent advancements, and tokenomics. Live page: <https://rishabhkumarthakur.github.io/PM-AI-Fluency-Labs/v2/>. The Version 1 labs below are unchanged.
+
 > [!TIP]
 > Every lab runs in two modes using the exact same Python commands:
 >
@@ -120,6 +123,7 @@ PM-AI-Fluency-Labs/
 ├── 03-connect-search-agent-tool.html # Lab 03 guided exercise webpage
 ├── 04-sre-diagnostic-flow.html       # Lab 04 capstone exercise webpage
 ├── media/                            # High-DPI Azure & terminal reference screenshots
+├── v2/                               # Version 2 academy: 4 missions (agentic delivery, ADLC 2.0, agents, tokenomics)
 └── northstar-pm-labs/                # Runnable Python companion kit (sandbox + live Azure)
     ├── setup.ps1                     # One-command Windows PowerShell bootstrapper
     ├── setup.sh                      # One-command macOS/Linux Bash bootstrapper
